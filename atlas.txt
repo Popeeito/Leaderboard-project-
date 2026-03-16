@@ -1,0 +1,3 @@
+User: noDemons
+Pw: nodemons2025
+Connection String: mongodb+srv://noDemons:nodemons2025@waddev.ucktauk.mongodb.net/?appName=WADDev
