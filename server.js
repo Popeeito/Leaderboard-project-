@@ -2,6 +2,7 @@ const express = require("express");
 const dotenv = require('dotenv');
 const server = express();
 const mongoose = require('mongoose');
+const path = require("path");
 
 const leaderboardRoutes = require("./routes/leaderboard-routes");
 
@@ -11,6 +12,8 @@ server.use(express.urlencoded({ extended: true }));
 server.set("view engine", "ejs");
 
 server.use(express.json());
+
+server.use("/", express.static(path.join(__dirname, "public")))
 
 // Root Route
 server.use("/", leaderboardRoutes);
