@@ -1,5 +1,4 @@
 {
-<<<<<<< HEAD
   "name": "game-scoreboard",
   "version": "1.0.0",
   "description": "",
@@ -17,23 +16,5 @@
     "ejs": "^5.0.1",
     "express": "^5.2.1",
     "mongoose": "^9.3.0"
-=======
-  "name": "example2",
-  "version": "1.0.0",
-  "description": "CRUD using mongoose for display",
-  "license": "ISC",
-  "author": "Coen",
-  "type": "commonjs",
-  "main": "server.js",
-  "scripts": {
-    "start": "nodemon server.js"
-  },
-  "dependencies": {
-    "dotenv": "^17.3.1",
-    "ejs": "^3.1.10",
-    "express": "^5.1.0",
-    "mongoose": "^8.18.0"
-   
->>>>>>> 52a1f4f128d577b8d560d9839106dff10067c789
   }
 }
