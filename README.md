@@ -1,0 +1,131 @@
+# Game Scoreboard / Leaderboard
+
+A web application for tracking game scores and displaying a top 10 leaderboard. Built with Node.js, Express.js, and MongoDB.
+
+## Features
+- CRUD operations for players and scores
+- Top 10 leaderboard sorted by highest scores
+- Basic authentication (login/register) and authorization (admin/player roles)
+- Data validation and error handling
+- Simple HTML front-end using EJS template engine
+
+## Project Structure
+```
+game-scoreboard/
+├── controllers/
+│   ├── auth-controller.js
+│   ├── leaderboard-controller.js
+│   ├── player-controller.js
+│   └── score-controller.js
+├── data/
+│   └── seed.js
+├── models/
+│   ├── player-model.js
+│   └── score-model.js
+├── public/
+│   └── index.html
+├── routes/
+│   ├── auth-routes.js
+│   ├── leaderboard-routes.js
+│   ├── player-routes.js
+│   └── score-routes.js
+├── views/
+│   ├── add-player.ejs
+│   ├── add-score.ejs
+│   ├── edit-player.ejs
+│   ├── edit-score.ejs
+│   ├── leaderboard.ejs
+│   ├── login.ejs
+│   ├── players.ejs
+│   ├── register.ejs
+│   └── scores.ejs
+├── config.env
+├── package.json
+├── README.md
+└── server.js
+```
+
+## How to Set Up
+
+### Step 1: Prerequisites
+- Node.js installed on your computer
+- A MongoDB Atlas account (or local MongoDB)
+
+### Step 2: Configure MongoDB Connection
+1. Open the `config.env` file in the root of the project.
+2. Replace the placeholder values with your MongoDB Atlas credentials:
+   ```
+   DB=mongodb+srv://<USERNAME>:<PASSWORD>@<CLUSTERADDRESS>/game-scoreboard?retryWrites=true&w=majority
+   ```
+   - Replace `<USERNAME>` with your MongoDB username
+   - Replace `<PASSWORD>` with your MongoDB password
+   - Replace `<CLUSTERADDRESS>` with your cluster address (e.g., `cluster0.abc123.mongodb.net`)
+   - If your password contains special characters such as `@`, `:`, `/`, or `?`, URL-encode the password before placing it in the connection string
+
+### Step 3: Install Dependencies
+Open terminal, navigate to the `game-scoreboard` folder and run:
+```
+npm install
+```
+
+### Step 4: Seed the Database (Optional but Recommended)
+To populate the database with sample data, run:
+```
+node data/seed.js
+```
+This will create sample players and scores.
+
+### Step 5: Run the Application
+Start the server:
+```
+node server.js
+```
+Or if you have nodemon installed:
+```
+nodemon server.js
+```
+
+### Step 6: Access the Application
+Open a web browser and navigate to:
+```
+http://localhost:8000/index.html
+```
+
+## MongoDB Troubleshooting
+
+- `bad auth : authentication failed`
+  - Verify the MongoDB Atlas database username and password in `config.env`
+  - Confirm that the database user still exists in Atlas and has access to the cluster
+  - If you recently reset the Atlas password, update `config.env` with the new one
+- `querySrv ECONNREFUSED` or `ENOTFOUND`
+  - Check your internet connection, VPN/firewall settings, and DNS
+  - Confirm your current IP address is allowed in Atlas Network Access
+
+## Username / Password Details
+
+### Admin Account
+- Username: `admin`
+- Password: `admin123`
+
+### Sample Player Accounts
+- Username: `alice` | Password: `alice123`
+- Username: `bob` | Password: `bob12345`
+- Username: `charlie` | Password: `charlie1`
+- Username: `diana` | Password: `diana123`
+
+(These accounts are available after running `node data/seed.js`)
+
+## How to Use
+
+1. Visit `http://localhost:8000/index.html` to see the home page.
+2. Click "View Leaderboard" to see the top 10 scores sorted by highest score.
+3. Click "Register" to create a new player account, or "Login" with an existing account.
+4. Once logged in, you can add, edit, and delete scores.
+5. Login as `admin` (password: `admin123`) to manage players (add, edit, delete).
+
+## Technologies Used
+- Node.js
+- Express.js
+- MongoDB with Mongoose
+- EJS (Embedded JavaScript) template engine
+- dotenv for environment variables

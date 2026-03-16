@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Leaderboard - Game Scoreboard</title>
+</head>
+<body>
+    <h2>Top 10 Leaderboard</h2>
+
+    <% if (user) { %>
+        <p>Logged in as: <strong><%= user.username %></strong> (<%= user.role %>)
+        | <a href="/scores">Manage Scores</a>
+        <% if (user.role === 'admin') { %>
+            | <a href="/players">Manage Players</a>
+        <% } %>
+        | <a href="/logout">Logout</a>
+        </p>
+    <% } else { %>
+        <p><a href="/login">Login</a> | <a href="/register">Register</a></p>
+    <% } %>
+
+    <% if (error) { %>
+        <p style="color: red;"><%= error %></p>
+    <% } %>
+
+    <% if (scores.length === 0) { %>
+        <p>No scores recorded yet. Be the first to submit a score!</p>
+    <% } else { %>
+        <table border="1" cellpadding="8" cellspacing="0">
+            <tr>
+                <th>Rank</th>
+                <th>Player</th>
+                <th>Game</th>
+                <th>Score</th>
+                <th>Difficulty</th>
+                <th>Played At</th>
+            </tr>
+            <% scores.forEach((entry, index) => { %>
+                <tr>
+                    <td><%= index + 1 %></td>
+                    <td><%= entry.playerName %></td>
+                    <td><%= entry.gameName %></td>
+                    <td><%= entry.score %></td>
+                    <td><%= entry.difficulty %></td>
+                    <td><%= entry.playedAt.toLocaleDateString() %></td>
+                </tr>
+            <% }) %>
+        </table>
+    <% } %>
+
+    <br>
+    <p><a href="/index.html">Back to Home</a></p>
+</body>
+</html>

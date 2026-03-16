@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Score - Game Scoreboard</title>
+</head>
+<body>
+    <h2>Edit Score</h2>
+
+    <% if (error) { %>
+        <p style="color: red;"><%= error %></p>
+    <% } %>
+
+    <% if (scoreEntry) { %>
+        <form action="/scores/edit/<%= scoreEntry._id %>" method="post">
+            <label for="playerName">Player Name:</label><br>
+            <% if (players.length > 0) { %>
+                <select id="playerName" name="playerName" required>
+                    <option value="">--Select a Player--</option>
+                    <% players.forEach(player => { %>
+                        <option value="<%= player.username %>" <%= player.username === scoreEntry.playerName ? 'selected' : '' %>><%= player.username %></option>
+                    <% }) %>
+                </select>
+            <% } else { %>
+                <input type="text" id="playerName" name="playerName" value="<%= scoreEntry.playerName %>" required>
+            <% } %>
+            <br><br>
+
+            <label for="gameName">Game Name:</label><br>
+            <input type="text" id="gameName" name="gameName" value="<%= scoreEntry.gameName %>" required><br><br>
+
+            <label for="score">Score:</label><br>
+            <input type="number" id="score" name="score" min="0" value="<%= scoreEntry.score %>" required><br><br>
+
+            <label for="difficulty">Difficulty:</label><br>
+            <select id="difficulty" name="difficulty">
+                <option value="easy" <%= scoreEntry.difficulty === 'easy' ? 'selected' : '' %>>Easy</option>
+                <option value="medium" <%= scoreEntry.difficulty === 'medium' ? 'selected' : '' %>>Medium</option>
+                <option value="hard" <%= scoreEntry.difficulty === 'hard' ? 'selected' : '' %>>Hard</option>
+            </select><br><br>
+
+            <button type="submit">Update Score</button>
+        </form>
+    <% } else { %>
+        <p>Score not found.</p>
+    <% } %>
+
+    <br>
+    <p><a href="/scores">Back to Scores</a></p>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Player - Game Scoreboard</title>
+</head>
+<body>
+    <h2>Add New Player</h2>
+
+    <% if (error) { %>
+        <p style="color: red;"><%= error %></p>
+    <% } %>
+
+    <form action="/players/add" method="post">
+        <label for="username">Username (3-20 characters):</label><br>
+        <input type="text" id="username" name="username" required minlength="3" maxlength="20"><br><br>
+
+        <label for="email">Email:</label><br>
+        <input type="email" id="email" name="email" required><br><br>
+
+        <label for="password">Password (min 6 characters):</label><br>
+        <input type="password" id="password" name="password" required minlength="6"><br><br>
+
+        <button type="submit">Add Player</button>
+    </form>
+
+    <br>
+    <p><a href="/players">Back to Players</a></p>
+</body>
+</html>

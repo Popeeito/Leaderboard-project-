@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Score - Game Scoreboard</title>
+</head>
+<body>
+    <h2>Add New Score</h2>
+
+    <% if (error) { %>
+        <p style="color: red;"><%= error %></p>
+    <% } %>
+
+    <form action="/scores/add" method="post">
+        <label for="playerName">Player Name:</label><br>
+        <% if (players.length > 0) { %>
+            <select id="playerName" name="playerName" required>
+                <option value="">--Select a Player--</option>
+                <% players.forEach(player => { %>
+                    <option value="<%= player.username %>"><%= player.username %></option>
+                <% }) %>
+            </select>
+        <% } else { %>
+            <input type="text" id="playerName" name="playerName" required>
+        <% } %>
+        <br><br>
+
+        <label for="gameName">Game Name:</label><br>
+        <input type="text" id="gameName" name="gameName" required><br><br>
+
+        <label for="score">Score:</label><br>
+        <input type="number" id="score" name="score" min="0" required><br><br>
+
+        <label for="difficulty">Difficulty:</label><br>
+        <select id="difficulty" name="difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+        </select><br><br>
+
+        <button type="submit">Add Score</button>
+    </form>
+
+    <br>
+    <p><a href="/scores">Back to Scores</a></p>
+</body>
+</html>

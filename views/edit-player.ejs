@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Player - Game Scoreboard</title>
+</head>
+<body>
+    <h2>Edit Player</h2>
+
+    <% if (error) { %>
+        <p style="color: red;"><%= error %></p>
+    <% } %>
+
+    <% if (player) { %>
+        <form action="/players/edit/<%= player._id %>" method="post">
+            <label for="username">Username:</label><br>
+            <input type="text" id="username" name="username" value="<%= player.username %>" required minlength="3" maxlength="20"><br><br>
+
+            <label for="email">Email:</label><br>
+            <input type="email" id="email" name="email" value="<%= player.email %>" required><br><br>
+
+            <button type="submit">Update Player</button>
+        </form>
+    <% } else { %>
+        <p>Player not found.</p>
+    <% } %>
+
+    <br>
+    <p><a href="/players">Back to Players</a></p>
+</body>
+</html>
