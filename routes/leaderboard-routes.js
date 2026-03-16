@@ -10,6 +10,10 @@ const leaderboardController = require("../controllers/leaderboard-controllers");
 // PUBLC DISPLAY
 router.get("/leaderboard", leaderboardController.showLeaderboard);
 
+// ADMIN AUTHENTICATION
+router.get("/admin-authentication", leaderboardController.showAuthenticationForm);
+router.post("/admin-authentication", leaderboardController.checkAuthentication);
+
 // ADDING PLAYER
 router.get("/add-player", leaderboardController.showAddForm);
 router.post("/add-player", leaderboardController.addPlayer);

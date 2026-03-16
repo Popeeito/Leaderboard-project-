@@ -15,6 +15,26 @@ exports.showLeaderboard = async (req,res) => {
     }
 }
 
+// ADMIN AUTHENTICATION
+const allowedUsers = {"noDemons":"noDemons2025"};
+
+exports.checkAuthentication = (req,res) => {
+    const username = req.body.name;
+    const password = req.body.password;
+    if (password === allowedUsers[username]) {
+        let msg = null;
+        res.render("admin", [msg]);
+    } else {
+        let msg = 'Either Username or Password is Wrong';
+        res.render("admin-authentication",[msg]);
+    }
+}
+
+exports.showAuthenticationForm = (req,res) => {
+    let msg = '';
+    res.rendder('/admin-authentication',[msg]);
+}
+
 // ADDING PLAYER
 exports.showAddForm = async (req,res) => {
     let result = '';

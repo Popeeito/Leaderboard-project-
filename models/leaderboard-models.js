@@ -10,7 +10,7 @@ const playerSchema = new mongoose.Schema({
     isbn: {
         type: String,
         required: [true, 'A player must have an isbn call number'],
-        unique: true
+        unique: true // Primary Key
     },
     score: {
         type: Number,
