@@ -1,10 +1,24 @@
-<h1>TOP 10 LEADERBOARD</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Top 10 Leaderboard</title>
+</head>
+<body>
+    <h1>TOP 10 LEADERBOARD</h1>
 
-<table border="1">
-    <tr>
-        <th>Rank</th>
-        <th>Player</th>
-        <th>Score</th>
-    </tr>
-    
-</table>
+    <table border="1">
+        <tr>
+            <th>Rank</th>
+            <th>Player</th>
+            <th>Score</th>
+        </tr>
+        <% let rankCounter = 10%>
+        <% top10.forEach(player => {%>
+            <tr>
+                <td><%= rankCounter-- %></td>
+                <td><%=player.name%></td>
+                <td><%=player.score%></td>
+            </tr>
+        <%})%>
+    </table>
+</body>

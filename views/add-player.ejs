@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Add a New Player</title>
+</head>
+<body>
+    <h1>Add a New Player</h1>
+    <form action="/add-player" method="POST">
+        <table border="1">
+            <tr>
+                <th>Name :</th>
+                <td><input type="text" name="name"></td>
+            </tr>
+            <tr>
+                <th>ISBN: </th>
+                <td><input type="text" name="isbn"></td>
+            </tr>
+            <tr>
+                <th>Score:</th>
+                <td><input type="number" name="score"></td>
+            </tr>
+            <tr>
+                <td colspan="2"><button type="submit">Add Player</button></td>
+            </tr>
+        </table>
+    </form>
+    <% if (result === 'fail') {%>
+        <p><%=msg%></p>
+    <%} else {%>
+        <p><%=msg%></p><br><br>
+        <p><%=result.name%></p>
+        <p><%=result.isbn%></p>
+        <p><%=result.score%></p>
+    <%}%>
+<br><br>
+
+</body>
+</html>

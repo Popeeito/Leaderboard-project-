@@ -2,11 +2,16 @@ const express = require("express");
 
 const router = express.Router();
 
-// Controller TBC
-// const stocksController = require("../controllers/stocks-controller");
+// Controller 
+const leaderboardController = require("../controllers/leaderboard-controllers");
 
-// Methods TBC
-// router.get()
-// router.post()
+// Routed Go Below Here
+
+// PUBLC DISPLAY
+router.get("/leaderboard", leaderboardController.showLeaderboard);
+
+// ADDING PLAYER
+router.get("/add-player", leaderboardController.showAddForm);
+router.post("/add-player", leaderboardController.addPlayer);
 
 module.exports = router;
