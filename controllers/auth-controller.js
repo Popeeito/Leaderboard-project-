@@ -204,6 +204,19 @@ async function deleteAccount(req, res) {
         res.redirect('/account');
     }
 }
+// GET - 
+async function viewPlayerAccount(req,res) {
+    const playerName = req.params.username.replace(":username=","")
+    try {
+        const player = await Player.findOne({username: playerName});
+        if (!player) {
+            return res.render('view-account', { player: null, error: 'Failed to find account.'})
+        }
+        res.render('view-account', { player: player, error: null });
+    } catch (error) {
+        res.render('view-account', { player: null, error: 'Failed to load account: ' + error.message });
+    }
+}
 
 // Middleware: check if user is logged in
 function isAuthenticated(req, res, next) {
@@ -244,5 +257,6 @@ module.exports = {
     deleteAccount,
     isAuthenticated,
     isAdmin,
-    getCurrentUser
+    getCurrentUser,
+    viewPlayerAccount
 };

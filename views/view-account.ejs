@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Player Account - Game Scoreboard</title>
+</head>
+<body>
+    <h2><%=player.username%>'s Account</h2>
+
+    <p>
+        <a href="/leaderboard">Leaderboard</a> ||
+        <a href="/logout">Logout</a> ||
+        <a href="/account">My Account</a>
+    </p>
+
+    <% if (error) { %>
+        <p style="color: red;"><%= error %></p>
+    <% } %>
+
+    <% if (player) { %>
+        <p><strong>Username:</strong> <%= player.username %></p>
+        <p><strong>Email:</strong> <%= player.email %></p>
+        <p><strong>Role:</strong> <%= player.role %></p>
+        <p><strong>Created At:</strong> <%= player.createdAt.toLocaleDateString() %></p>
+        <!-- Admin checks (if you want to show extra info for admins or other roles) -->
+        <% if (player.role === 'admin') { %>
+            <p>Admin access granted.</p>
+        <% } %>
+        <p><a href="/index.html">Back to Home</a></p>
+        <hr>
+        <h3><strong>Write a review:</strong></h3>
+        <form action="/review" method="POST">
+            <textarea id="review" name="review" rows="4" cols="60"></textarea>
+            <button type="submit">Submit Review</button>
+        </form>
+    <% } else { %>
+        <p>Account not found.</p>
+    <% } %>
+
+    <br>
+</body>
+</html>

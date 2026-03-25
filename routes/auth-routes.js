@@ -30,4 +30,7 @@ router.post('/account/edit', isAuthenticated, authController.updateAccount);
 // POST - Delete current account
 router.post('/account/delete', isAuthenticated, authController.deleteAccount);
 
+// GET - Show Player Account
+router.get('/view-account/:username', isAuthenticated, authController.viewPlayerAccount)
+
 module.exports = router;

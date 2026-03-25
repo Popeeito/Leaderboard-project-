@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const bcrypt = require('bcrypt');
 const { connectToDatabase, formatDatabaseError } = require('../utils/database');
 
 const Player = require('../models/player-model');
@@ -6,38 +7,13 @@ const Score = require('../models/score-model');
 const Game = require('../models/game-model');
 const LeaderboardEntry = require('../models/leaderboard-entry-model');
 
-// Sample player data
+// Sample player data with plaintext passwords
 const players = [
-    {
-        username: 'admin',
-        email: 'admin@game.com',
-        password: 'admin123',
-        role: 'admin'
-    },
-    {
-        username: 'alice',
-        email: 'alice@game.com',
-        password: 'alice123',
-        role: 'player'
-    },
-    {
-        username: 'bob',
-        email: 'bob@game.com',
-        password: 'bob12345',
-        role: 'player'
-    },
-    {
-        username: 'charlie',
-        email: 'charlie@game.com',
-        password: 'charlie1',
-        role: 'player'
-    },
-    {
-        username: 'diana',
-        email: 'diana@game.com',
-        password: 'diana123',
-        role: 'player'
-    }
+    { username: 'admin', email: 'admin@game.com', password: 'admin123', role: 'admin' },
+    { username: 'alice', email: 'alice@game.com', password: 'alice123', role: 'player' },
+    { username: 'bob', email: 'bob@game.com', password: 'bob12345', role: 'player' },
+    { username: 'charlie', email: 'charlie@game.com', password: 'charlie1', role: 'player' },
+    { username: 'diana', email: 'diana@game.com', password: 'diana123', role: 'player' }
 ];
 
 // Sample score data
@@ -66,7 +42,7 @@ const games = [
     { name: 'Tetris' }
 ];
 
-// async function to seed the database
+// Async function to seed the database
 async function seedDB() {
     try {
         await connectToDatabase();
@@ -79,8 +55,15 @@ async function seedDB() {
         await LeaderboardEntry.deleteMany({});
         console.log("Existing data cleared");
 
-        // Insert sample players
-        await Player.insertMany(players);
+        // Hash passwords for each player
+        const hashedPlayers = await Promise.all(players.map(async (player) => {
+            // Hash the password before saving
+            const hashedPassword = await bcrypt.hash(player.password, 10);  // 10 is the salt rounds
+            return { ...player, password: hashedPassword };  // Replace the plain password with the hashed one
+        }));
+
+        // Insert sample players with hashed passwords
+        await Player.insertMany(hashedPlayers);
         console.log("Sample players inserted");
 
         // Insert sample games

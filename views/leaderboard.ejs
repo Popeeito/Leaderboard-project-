@@ -40,7 +40,7 @@
             <% scores.forEach((entry, index) => { %>
                 <tr>
                     <td><%= index + 1 %></td>
-                    <td><%= entry.playerName %></td>
+                    <td><a href="/view-account/:username=<%=entry.playerName%>"><%= entry.playerName %></a></td>
                     <td><%= entry.gameName %></td>
                     <td><%= entry.score %></td>
                     <td><%= entry.difficulty %></td>
