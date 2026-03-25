@@ -1,5 +1,7 @@
 const Player = require('../models/player-model');
+const PlayerReview = require('../models/player-review-model');
 const bcrypt = require('bcrypt');
+const { getReviewee } = require('./review-controller');
 
 // Simple in-memory session store (for demonstration purposes)
 // In a real application, you would use express-session or similar
@@ -114,10 +116,10 @@ async function showAccount(req, res) {
             return req.session.destroy(() => {
             res.redirect('/login');
             })}
-
-        res.render('account', { player: player, error: null });
+        const reviews = await getReviewee(req.session.user.username)
+        res.render('account', { player: player, error: null , reviews: reviews || null});
     } catch (error) {
-        res.render('account', { player: null, error: 'Failed to load account: ' + error.message });
+        res.render('account', { player: null, error: 'Failed to load account: ' + error.message , reviews:null});
     }
 }
 
@@ -204,17 +206,23 @@ async function deleteAccount(req, res) {
         res.redirect('/account');
     }
 }
-// GET - 
+// GET - View Other Player Account
 async function viewPlayerAccount(req,res) {
-    const playerName = req.params.username.replace(":username=","")
+    const playerName = req.params.username.replace(':username=','')
+    const currentUser = req.session.user.username
+    if (playerName === currentUser) {
+        return res.redirect('/account')
+    }
     try {
         const player = await Player.findOne({username: playerName});
         if (!player) {
             return res.render('view-account', { player: null, error: 'Failed to find account.'})
         }
-        res.render('view-account', { player: player, error: null });
+        const reviews = await getReviewee(playerName) 
+        res.render('view-account', { player: player, error: null , reviews: reviews || [], currentUser});
     } catch (error) {
-        res.render('view-account', { player: null, error: 'Failed to load account: ' + error.message });
+        console.error(error)
+        res.render('view-account', { player: null, error: 'Failed to load account: ' + error.message, reviews:null, currentUser});
     }
 }
 

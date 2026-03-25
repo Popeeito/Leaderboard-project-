@@ -29,9 +29,34 @@
         <hr>
         <h3><strong>Write a review:</strong></h3>
         <form action="/review" method="POST">
-            <textarea id="review" name="review" rows="4" cols="60"></textarea>
+            <textarea id="comments" name="comments" rows="4" cols="60"></textarea>
+            <br>
             <button type="submit">Submit Review</button>
+            <input type="hidden" name="reviewee" value="<%=player.username%>">
         </form>
+        <br>
+        <% if (reviews.length > 0) {%>
+            <table border="1">
+                <tr>
+                    <th>Reviewer</th>
+                    <th>Comments</th>
+                    <th>Posted On</th>
+                    <th>Admin</th>
+                </tr>
+            <% reviews.forEach(review => {%>
+                <tr>
+                    <td><%=review.reviewer%></td>
+                    <td><%=review.comments%></td>
+                    <td><%=review.createdAt.toLocaleDateString()%></td>
+                    <% if (review.reviewer === currentUser) {%>
+                    <td><a href="/review/edit:id=<%=review._id%>">Edit</a></td>
+                    <%}%>
+                </tr>
+            <%})%>
+            </table>
+        <%} else {%>
+            <p>No reviews yet.</p>
+        <%}%>
     <% } else { %>
         <p>Account not found.</p>
     <% } %>

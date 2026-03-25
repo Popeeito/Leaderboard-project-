@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Review</title>
+</head>
+<body>
+    <h2>Edit Review</h2>
+
+    <% if (review) { %>
+        <p><strong><%=review.reviewer%> -> <%=review.reviewee%></strong></p>
+        <p>Posted On: <%=review.createdAt.toLocaleDateString()%></p>
+        <form action="/review/edit:id=<%= review._id %>" method="POST">
+            <label for="comments">Comments:</label><br>
+            <textarea id="comments" name="comments" rows="4" cols="60"><%=review.comments%></textarea>
+            <br>
+            <button type="submit">Edit Review</button>
+        </form>
+    <% } else { %>
+        <p>Review not found.</p>
+    <% } %>
+
+    <p><a href="/view-account:username=<%=review.reviewee%>">Back</a></p>
+</body>
+</html>

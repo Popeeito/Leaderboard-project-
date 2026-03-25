@@ -11,7 +11,8 @@ const playerReviewSchema = new mongoose.Schema({
     },
     comments: {
         type: String,  // Optional comments from the reviewer
-        trim: true
+        trim: true,
+        required: true
     },
     createdAt: {
         type: Date,
