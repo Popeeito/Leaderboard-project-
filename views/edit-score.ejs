@@ -26,7 +26,21 @@
             <br><br>
 
             <label for="gameName">Game Name:</label><br>
-            <input type="text" id="gameName" name="gameName" value="<%= scoreEntry.gameName %>" required><br><br>
+            <% if (games.length > 0) { %>
+                <% const currentGameExists = games.some(game => game.name === scoreEntry.gameName); %>
+                <select id="gameName" name="gameName" required>
+                    <option value="">--Select a Game--</option>
+                    <% if (!currentGameExists && scoreEntry.gameName) { %>
+                        <option value="<%= scoreEntry.gameName %>" selected><%= scoreEntry.gameName %></option>
+                    <% } %>
+                    <% games.forEach(game => { %>
+                        <option value="<%= game.name %>" <%= game.name === scoreEntry.gameName ? 'selected' : '' %>><%= game.name %></option>
+                    <% }) %>
+                </select>
+            <% } else { %>
+                <input type="text" id="gameName" name="gameName" value="<%= scoreEntry.gameName %>" required>
+            <% } %>
+            <br><br>
 
             <label for="score">Score:</label><br>
             <input type="number" id="score" name="score" min="0" value="<%= scoreEntry.score %>" required><br><br>
@@ -37,6 +51,9 @@
                 <option value="medium" <%= scoreEntry.difficulty === 'medium' ? 'selected' : '' %>>Medium</option>
                 <option value="hard" <%= scoreEntry.difficulty === 'hard' ? 'selected' : '' %>>Hard</option>
             </select><br><br>
+
+            <label for="playedAt">Played At:</label><br>
+            <input type="date" id="playedAt" name="playedAt" value="<%= scoreEntry.playedAt.toISOString().split('T')[0] %>" required><br><br>
 
             <button type="submit">Update Score</button>
         </form>

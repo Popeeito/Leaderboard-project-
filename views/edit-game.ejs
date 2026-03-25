@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Game - Game Scoreboard</title>
+</head>
+<body>
+    <h2>Edit Game</h2>
+
+    <% if (error) { %>
+        <p style="color: red;"><%= error %></p>
+    <% } %>
+
+    <% if (game) { %>
+        <form action="/games/edit/<%= game._id %>" method="post">
+            <label for="name">Game Name:</label><br>
+            <input type="text" id="name" name="name" value="<%= game.name %>" required><br><br>
+
+            <button type="submit">Update Game</button>
+        </form>
+    <% } else { %>
+        <p>Game not found.</p>
+    <% } %>
+
+    <br>
+    <p><a href="/games">Back to Games</a></p>
+</body>
+</html>

@@ -1,13 +1,14 @@
 const Score = require('../models/score-model');
 const Player = require('../models/player-model');
+const Game = require('../models/game-model');
 
 // GET - Show all scores
 async function getAllScores(req, res) {
     try {
         const scores = await Score.find();
-        res.render('scores', { scores: scores, error: null });
+        res.render('scores', { scores: scores, user: req.currentUser, error: null });
     } catch (error) {
-        res.render('scores', { scores: [], error: 'Failed to retrieve scores: ' + error.message });
+        res.render('scores', { scores: [], user: req.currentUser, error: 'Failed to retrieve scores: ' + error.message });
     }
 }
 
@@ -15,35 +16,39 @@ async function getAllScores(req, res) {
 async function showAddScoreForm(req, res) {
     try {
         const players = await Player.find();
-        res.render('add-score', { players: players, error: null });
+        const games = await Game.find();
+        res.render('add-score', { players: players, games: games, error: null });
     } catch (error) {
-        res.render('add-score', { players: [], error: 'Failed to load players: ' + error.message });
+        res.render('add-score', { players: [], games: [], error: 'Failed to load players and games: ' + error.message });
     }
 }
 
 // POST - Create a new score
 async function createScore(req, res) {
     try {
-        const { playerName, gameName, score, difficulty } = req.body;
+        const { playerName, gameName, score, difficulty, playedAt } = req.body;
 
         // Validation: check all required fields
-        if (!playerName || !gameName || score === undefined || score === '') {
+        if (!playerName || !gameName || score === undefined || score === '' || !playedAt) {
             const players = await Player.find();
-            return res.render('add-score', { players: players, error: 'Player name, game name, and score are required.' });
+            const games = await Game.find();
+            return res.render('add-score', { players: players, games: games, error: 'Player name, game name, score, and played date are required.' });
         }
 
         // Validation: check score is a number and not negative
         const scoreNum = Number(score);
         if (isNaN(scoreNum) || scoreNum < 0) {
             const players = await Player.find();
-            return res.render('add-score', { players: players, error: 'Score must be a non-negative number.' });
+            const games = await Game.find();
+            return res.render('add-score', { players: players, games: games, error: 'Score must be a non-negative number.' });
         }
 
         // Validation: check difficulty is valid
         const validDifficulties = ['easy', 'medium', 'hard'];
         if (difficulty && !validDifficulties.includes(difficulty)) {
             const players = await Player.find();
-            return res.render('add-score', { players: players, error: 'Difficulty must be easy, medium, or hard.' });
+            const games = await Game.find();
+            return res.render('add-score', { players: players, games: games, error: 'Difficulty must be easy, medium, or hard.' });
         }
 
         // Create the score in the database
@@ -51,13 +56,15 @@ async function createScore(req, res) {
             playerName: playerName,
             gameName: gameName,
             score: scoreNum,
-            difficulty: difficulty || 'medium'
+            difficulty: difficulty || 'medium',
+            playedAt: playedAt
         });
 
         res.redirect('/scores');
     } catch (error) {
         const players = await Player.find();
-        res.render('add-score', { players: players, error: 'Failed to add score: ' + error.message });
+        const games = await Game.find();
+        res.render('add-score', { players: players, games: games, error: 'Failed to add score: ' + error.message });
     }
 }
 
@@ -66,37 +73,40 @@ async function showEditScoreForm(req, res) {
     try {
         const scoreEntry = await Score.findOne({ _id: req.params.id });
         const players = await Player.find();
+        const games = await Game.find();
         if (!scoreEntry) {
-            return res.render('edit-score', { scoreEntry: null, players: players, error: 'Score not found.' });
+            return res.render('edit-score', { scoreEntry: null, players: players, games: games, error: 'Score not found.' });
         }
-        res.render('edit-score', { scoreEntry: scoreEntry, players: players, error: null });
+        res.render('edit-score', { scoreEntry: scoreEntry, players: players, games: games, error: null });
     } catch (error) {
-        res.render('edit-score', { scoreEntry: null, players: [], error: 'Failed to load score: ' + error.message });
+        res.render('edit-score', { scoreEntry: null, players: [], games: [], error: 'Failed to load score: ' + error.message });
     }
 }
 
 // POST - Update a score
 async function updateScore(req, res) {
     try {
-        const { playerName, gameName, score, difficulty } = req.body;
+        const { playerName, gameName, score, difficulty, playedAt } = req.body;
 
         // Validation
-        if (!playerName || !gameName || score === undefined || score === '') {
+        if (!playerName || !gameName || score === undefined || score === '' || !playedAt) {
             const scoreEntry = await Score.findOne({ _id: req.params.id });
             const players = await Player.find();
-            return res.render('edit-score', { scoreEntry: scoreEntry, players: players, error: 'All fields are required.' });
+            const games = await Game.find();
+            return res.render('edit-score', { scoreEntry: scoreEntry, players: players, games: games, error: 'All fields are required.' });
         }
 
         const scoreNum = Number(score);
         if (isNaN(scoreNum) || scoreNum < 0) {
             const scoreEntry = await Score.findOne({ _id: req.params.id });
             const players = await Player.find();
-            return res.render('edit-score', { scoreEntry: scoreEntry, players: players, error: 'Score must be a non-negative number.' });
+            const games = await Game.find();
+            return res.render('edit-score', { scoreEntry: scoreEntry, players: players, games: games, error: 'Score must be a non-negative number.' });
         }
 
         await Score.updateOne(
             { _id: req.params.id },
-            { playerName: playerName, gameName: gameName, score: scoreNum, difficulty: difficulty }
+            { playerName: playerName, gameName: gameName, score: scoreNum, difficulty: difficulty, playedAt: playedAt }
         );
 
         res.redirect('/scores');

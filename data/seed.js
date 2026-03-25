@@ -3,6 +3,7 @@ const { connectToDatabase, formatDatabaseError } = require('../utils/database');
 
 const Player = require('../models/player-model');
 const Score = require('../models/score-model');
+const Game = require('../models/game-model');
 
 // Sample player data
 const players = [
@@ -54,6 +55,13 @@ const scores = [
     { playerName: 'diana', gameName: 'Space Invaders', score: 11500, difficulty: 'hard' }
 ];
 
+// Sample game data
+const games = [
+    { name: 'Space Invaders' },
+    { name: 'Pac-Man' },
+    { name: 'Tetris' }
+];
+
 // async function to seed the database
 async function seedDB() {
     try {
@@ -63,11 +71,16 @@ async function seedDB() {
         // Clear existing data
         await Player.deleteMany({});
         await Score.deleteMany({});
+        await Game.deleteMany({});
         console.log("Existing data cleared");
 
         // Insert sample players
         await Player.insertMany(players);
         console.log("Sample players inserted");
+
+        // Insert sample games
+        await Game.insertMany(games);
+        console.log("Sample games inserted");
 
         // Insert sample scores
         await Score.insertMany(scores);

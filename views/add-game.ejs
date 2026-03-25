@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Game - Game Scoreboard</title>
+</head>
+<body>
+    <h2>Add New Game</h2>
+
+    <% if (error) { %>
+        <p style="color: red;"><%= error %></p>
+    <% } %>
+
+    <form action="/games/add" method="post">
+        <label for="name">Game Name:</label><br>
+        <input type="text" id="name" name="name" required><br><br>
+
+        <button type="submit">Add Game</button>
+    </form>
+
+    <br>
+    <p><a href="/games">Back to Games</a></p>
+</body>
+</html>

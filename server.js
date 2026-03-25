@@ -4,6 +4,7 @@ const { connectToDatabase, formatDatabaseError } = require('./utils/database');
 // Import route files
 const playerRoutes = require('./routes/player-routes');
 const scoreRoutes = require('./routes/score-routes');
+const gameRoutes = require('./routes/game-routes');
 const authRoutes = require('./routes/auth-routes');
 const leaderboardRoutes = require('./routes/leaderboard-routes');
 
@@ -24,6 +25,7 @@ server.use(express.static('public'));
 // Use route files
 server.use(playerRoutes);
 server.use(scoreRoutes);
+server.use(gameRoutes);
 server.use(authRoutes);
 server.use(leaderboardRoutes);
 

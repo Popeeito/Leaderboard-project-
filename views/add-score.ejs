@@ -25,7 +25,17 @@
         <br><br>
 
         <label for="gameName">Game Name:</label><br>
-        <input type="text" id="gameName" name="gameName" required><br><br>
+        <% if (games.length > 0) { %>
+            <select id="gameName" name="gameName" required>
+                <option value="">--Select a Game--</option>
+                <% games.forEach(game => { %>
+                    <option value="<%= game.name %>"><%= game.name %></option>
+                <% }) %>
+            </select>
+        <% } else { %>
+            <input type="text" id="gameName" name="gameName" required>
+        <% } %>
+        <br><br>
 
         <label for="score">Score:</label><br>
         <input type="number" id="score" name="score" min="0" required><br><br>
@@ -36,6 +46,9 @@
             <option value="medium" selected>Medium</option>
             <option value="hard">Hard</option>
         </select><br><br>
+
+        <label for="playedAt">Played At:</label><br>
+        <input type="date" id="playedAt" name="playedAt" value="<%= new Date().toISOString().split('T')[0] %>" required><br><br>
 
         <button type="submit">Add Score</button>
     </form>
