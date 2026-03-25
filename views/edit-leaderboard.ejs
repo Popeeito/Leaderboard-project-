@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Leaderboard Entry - Game Scoreboard</title>
+</head>
+<body>
+    <h2>Edit Leaderboard Entry</h2>
+
+    <% if (error) { %>
+        <p style="color: red;"><%= error %></p>
+    <% } %>
+
+    <% if (entry) { %>
+        <form action="/leaderboard/edit/<%= entry._id %>" method="post">
+            <label for="playerName">Player Name:</label><br>
+            <% if (players.length > 0) { %>
+                <% const currentPlayerExists = players.some(player => player.username === entry.playerName); %>
+                <select id="playerName" name="playerName" required>
+                    <option value="">--Select a Player--</option>
+                    <% if (!currentPlayerExists && entry.playerName) { %>
+                        <option value="<%= entry.playerName %>" selected><%= entry.playerName %></option>
+                    <% } %>
+                    <% players.forEach(player => { %>
+                        <option value="<%= player.username %>" <%= player.username === entry.playerName ? 'selected' : '' %>><%= player.username %></option>
+                    <% }) %>
+                </select>
+            <% } else { %>
+                <input type="text" id="playerName" name="playerName" value="<%= entry.playerName %>" required>
+            <% } %>
+            <br><br>
+
+            <label for="gameName">Game Name:</label><br>
+            <% if (games.length > 0) { %>
+                <% const currentGameExists = games.some(game => game.name === entry.gameName); %>
+                <select id="gameName" name="gameName" required>
+                    <option value="">--Select a Game--</option>
+                    <% if (!currentGameExists && entry.gameName) { %>
+                        <option value="<%= entry.gameName %>" selected><%= entry.gameName %></option>
+                    <% } %>
+                    <% games.forEach(game => { %>
+                        <option value="<%= game.name %>" <%= game.name === entry.gameName ? 'selected' : '' %>><%= game.name %></option>
+                    <% }) %>
+                </select>
+            <% } else { %>
+                <input type="text" id="gameName" name="gameName" value="<%= entry.gameName %>" required>
+            <% } %>
+            <br><br>
+
+            <label for="score">Score:</label><br>
+            <input type="number" id="score" name="score" min="0" value="<%= entry.score %>" required><br><br>
+
+            <label for="difficulty">Difficulty:</label><br>
+            <select id="difficulty" name="difficulty">
+                <option value="easy" <%= entry.difficulty === 'easy' ? 'selected' : '' %>>Easy</option>
+                <option value="medium" <%= entry.difficulty === 'medium' ? 'selected' : '' %>>Medium</option>
+                <option value="hard" <%= entry.difficulty === 'hard' ? 'selected' : '' %>>Hard</option>
+            </select><br><br>
+
+            <label for="playedAt">Played At:</label><br>
+            <input type="date" id="playedAt" name="playedAt" value="<%= entry.playedAt.toISOString().split('T')[0] %>" required><br><br>
+
+            <button type="submit">Update Leaderboard Entry</button>
+        </form>
+    <% } else { %>
+        <p>Leaderboard entry not found.</p>
+    <% } %>
+
+    <br>
+    <p><a href="/leaderboard/manage">Back to Manage Leaderboard</a></p>
+</body>
+</html>

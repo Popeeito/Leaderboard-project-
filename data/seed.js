@@ -4,6 +4,7 @@ const { connectToDatabase, formatDatabaseError } = require('../utils/database');
 const Player = require('../models/player-model');
 const Score = require('../models/score-model');
 const Game = require('../models/game-model');
+const LeaderboardEntry = require('../models/leaderboard-entry-model');
 
 // Sample player data
 const players = [
@@ -55,6 +56,9 @@ const scores = [
     { playerName: 'diana', gameName: 'Space Invaders', score: 11500, difficulty: 'hard' }
 ];
 
+// Sample leaderboard entry data
+const leaderboardEntries = scores.map(score => ({ ...score }));
+
 // Sample game data
 const games = [
     { name: 'Space Invaders' },
@@ -72,6 +76,7 @@ async function seedDB() {
         await Player.deleteMany({});
         await Score.deleteMany({});
         await Game.deleteMany({});
+        await LeaderboardEntry.deleteMany({});
         console.log("Existing data cleared");
 
         // Insert sample players
@@ -85,6 +90,10 @@ async function seedDB() {
         // Insert sample scores
         await Score.insertMany(scores);
         console.log("Sample scores inserted");
+
+        // Insert sample leaderboard entries
+        await LeaderboardEntry.insertMany(leaderboardEntries);
+        console.log("Sample leaderboard entries inserted");
 
         console.log("Database seeded successfully!");
         process.exit(0);

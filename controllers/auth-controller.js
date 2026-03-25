@@ -102,6 +102,103 @@ async function register(req, res) {
     }
 }
 
+// GET - Show current account
+async function showAccount(req, res) {
+    try {
+        const player = await Player.findOne({ _id: req.currentUser.id });
+
+        if (!player) {
+            currentUser = null;
+            return res.redirect('/login');
+        }
+
+        res.render('account', { player: player, error: null });
+    } catch (error) {
+        res.render('account', { player: null, error: 'Failed to load account: ' + error.message });
+    }
+}
+
+// GET - Show edit account form
+async function showEditAccountForm(req, res) {
+    try {
+        const player = await Player.findOne({ _id: req.currentUser.id });
+
+        if (!player) {
+            currentUser = null;
+            return res.redirect('/login');
+        }
+
+        res.render('edit-account', { player: player, error: null });
+    } catch (error) {
+        res.render('edit-account', { player: null, error: 'Failed to load account: ' + error.message });
+    }
+}
+
+// POST - Update current account
+async function updateAccount(req, res) {
+    try {
+        const { username, email, password, confirmPassword } = req.body;
+        const player = await Player.findOne({ _id: req.currentUser.id });
+
+        if (!player) {
+            currentUser = null;
+            return res.redirect('/login');
+        }
+
+        if (!username || !email || !password || !confirmPassword) {
+            return res.render('edit-account', { player: player, error: 'All fields are required.' });
+        }
+
+        if (password !== confirmPassword) {
+            return res.render('edit-account', { player: player, error: 'Passwords do not match.' });
+        }
+
+        if (password.length < 6) {
+            return res.render('edit-account', { player: player, error: 'Password must be at least 6 characters.' });
+        }
+
+        if (username.length < 3 || username.length > 20) {
+            return res.render('edit-account', { player: player, error: 'Username must be between 3 and 20 characters.' });
+        }
+
+        if (!email.includes('@')) {
+            return res.render('edit-account', { player: player, error: 'Please enter a valid email address.' });
+        }
+
+        await Player.updateOne(
+            { _id: req.currentUser.id },
+            { username: username, email: email, password: password }
+        );
+
+        currentUser = {
+            id: req.currentUser.id,
+            username: username,
+            role: player.role
+        };
+
+        res.redirect('/account');
+    } catch (error) {
+        const player = await Player.findOne({ _id: req.currentUser.id });
+
+        if (error.code === 11000) {
+            return res.render('edit-account', { player: player, error: 'Username or email already exists.' });
+        }
+
+        res.render('edit-account', { player: player, error: 'Failed to update account: ' + error.message });
+    }
+}
+
+// POST - Delete current account
+async function deleteAccount(req, res) {
+    try {
+        await Player.deleteOne({ _id: req.currentUser.id });
+        currentUser = null;
+        res.redirect('/login');
+    } catch (error) {
+        res.redirect('/account');
+    }
+}
+
 // Middleware: check if user is logged in
 function isAuthenticated(req, res, next) {
     if (currentUser) {
@@ -137,6 +234,10 @@ module.exports = {
     logout,
     showRegisterForm,
     register,
+    showAccount,
+    showEditAccountForm,
+    updateAccount,
+    deleteAccount,
     isAuthenticated,
     isAdmin,
     getCurrentUser

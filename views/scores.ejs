@@ -9,9 +9,11 @@
     <p>
         <a href="/scores/add">Add New Score</a> |
         <a href="/leaderboard">Leaderboard</a> |
+        <a href="/account">My Account</a> |
         <% if (user && user.role === 'admin') { %>
             <a href="/players">Manage Players</a> |
             <a href="/games">Manage Games</a> |
+            <a href="/leaderboard/manage">Manage Leaderboard</a> |
         <% } %>
         <a href="/logout">Logout</a>
     </p>
