@@ -1,8 +1,8 @@
 const Player = require('../models/player-model');
+const bcrypt = require('bcrypt');
 
 // Simple in-memory session store (for demonstration purposes)
 // In a real application, you would use express-session or similar
-let currentUser = null;
 
 // GET - Show login form
 function showLoginForm(req, res) {
@@ -27,12 +27,15 @@ async function login(req, res) {
         }
 
         // Check password (plain text comparison for simplicity as taught in class)
-        if (player.password !== password) {
+
+        const match = await bcrypt.compare(password, player.password)
+
+        if (!match) {
             return res.render('login', { error: 'Invalid username or password.' });
         }
 
         // Set current user
-        currentUser = {
+        req.session.user = {
             id: player._id,
             username: player.username,
             role: player.role
@@ -46,9 +49,9 @@ async function login(req, res) {
 
 // GET - Handle logout
 function logout(req, res) {
-    currentUser = null;
-    res.redirect('/login');
-}
+    req.session.destroy(() => {
+    res.redirect('/login')});
+    }
 
 // GET - Show register form
 function showRegisterForm(req, res) {
@@ -84,12 +87,12 @@ async function register(req, res) {
         if (!email.includes('@')) {
             return res.render('register', { error: 'Please enter a valid email address.' });
         }
-
+        const encryptedPassword = await bcrypt.hash(password,10)
         // Create the player
         await Player.create({
             username: username,
             email: email,
-            password: password,
+            password: encryptedPassword,
             role: 'player'
         });
 
@@ -105,12 +108,12 @@ async function register(req, res) {
 // GET - Show current account
 async function showAccount(req, res) {
     try {
-        const player = await Player.findOne({ _id: req.currentUser.id });
+        const player = await Player.findOne({ _id: req.session.user.id });
 
         if (!player) {
-            currentUser = null;
-            return res.redirect('/login');
-        }
+            return req.session.destroy(() => {
+            res.redirect('/login');
+            })}
 
         res.render('account', { player: player, error: null });
     } catch (error) {
@@ -121,11 +124,12 @@ async function showAccount(req, res) {
 // GET - Show edit account form
 async function showEditAccountForm(req, res) {
     try {
-        const player = await Player.findOne({ _id: req.currentUser.id });
+        const player = await Player.findOne({ _id: req.session.user.id });
 
         if (!player) {
-            currentUser = null;
-            return res.redirect('/login');
+            return req.session.destroy(() => {
+            res.redirect('/login');
+    });
         }
 
         res.render('edit-account', { player: player, error: null });
@@ -138,11 +142,11 @@ async function showEditAccountForm(req, res) {
 async function updateAccount(req, res) {
     try {
         const { username, email, password, confirmPassword } = req.body;
-        const player = await Player.findOne({ _id: req.currentUser.id });
+        const player = await Player.findOne({ _id: req.session.user.id });
 
         if (!player) {
-            currentUser = null;
-            return res.redirect('/login');
+            return req.session.destroy(() => {
+            res.redirect('/login')});
         }
 
         if (!username || !email || !password || !confirmPassword) {
@@ -165,20 +169,21 @@ async function updateAccount(req, res) {
             return res.render('edit-account', { player: player, error: 'Please enter a valid email address.' });
         }
 
+        const encryptedPassword = await bcrypt.hash(password,10)
         await Player.updateOne(
-            { _id: req.currentUser.id },
-            { username: username, email: email, password: password }
+            { _id: req.session.user.id },
+            { username: username, email: email, password: encryptedPassword}
         );
 
-        currentUser = {
-            id: req.currentUser.id,
+        req.session.user = {
+            id: req.session.user.id,
             username: username,
             role: player.role
         };
 
         res.redirect('/account');
     } catch (error) {
-        const player = await Player.findOne({ _id: req.currentUser.id });
+        const player = await Player.findOne({ _id: req.session.user.id });
 
         if (error.code === 11000) {
             return res.render('edit-account', { player: player, error: 'Username or email already exists.' });
@@ -191,9 +196,10 @@ async function updateAccount(req, res) {
 // POST - Delete current account
 async function deleteAccount(req, res) {
     try {
-        await Player.deleteOne({ _id: req.currentUser.id });
-        currentUser = null;
-        res.redirect('/login');
+        await Player.deleteOne({ _id: req.session.user.id });
+        req.session.destroy(() => {
+            res.redirect('/login')
+        });
     } catch (error) {
         res.redirect('/account');
     }
@@ -201,8 +207,7 @@ async function deleteAccount(req, res) {
 
 // Middleware: check if user is logged in
 function isAuthenticated(req, res, next) {
-    if (currentUser) {
-        req.currentUser = currentUser;
+    if (req.session.user) {
         next();
     } else {
         res.redirect('/login');
@@ -211,8 +216,7 @@ function isAuthenticated(req, res, next) {
 
 // Middleware: check if user is admin
 function isAdmin(req, res, next) {
-    if (currentUser && currentUser.role === 'admin') {
-        req.currentUser = currentUser;
+    if (req.session.user && req.session.user.role === 'admin') {
         next();
     } else {
         res.send(`
@@ -224,8 +228,8 @@ function isAdmin(req, res, next) {
 }
 
 // Function to get current user (for use in other controllers)
-function getCurrentUser() {
-    return currentUser;
+function getCurrentUser(req) {
+    return req.session.user;
 }
 
 module.exports = {

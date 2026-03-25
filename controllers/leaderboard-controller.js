@@ -7,10 +7,10 @@ const { getCurrentUser } = require('./auth-controller');
 async function showLeaderboard(req, res) {
     try {
         const scores = await LeaderboardEntry.find().sort({ score: -1 }).limit(10);
-        const user = getCurrentUser();
+        const user = getCurrentUser(req);
         res.render('leaderboard', { scores: scores, user: user, error: null });
     } catch (error) {
-        const user = getCurrentUser();
+        const user = getCurrentUser(req);
         res.render('leaderboard', { scores: [], user: user, error: 'Failed to load leaderboard: ' + error.message });
     }
 }
@@ -19,9 +19,9 @@ async function showLeaderboard(req, res) {
 async function getAllLeaderboardEntries(req, res) {
     try {
         const entries = await LeaderboardEntry.find().sort({ score: -1 });
-        res.render('leaderboard-manage', { entries: entries, user: req.currentUser, error: null });
+        res.render('leaderboard-manage', { entries: entries, user: req.session.user, error: null });
     } catch (error) {
-        res.render('leaderboard-manage', { entries: [], user: req.currentUser, error: 'Failed to retrieve leaderboard entries: ' + error.message });
+        res.render('leaderboard-manage', { entries: [], user: req.session.user, error: 'Failed to retrieve leaderboard entries: ' + error.message });
     }
 }
 

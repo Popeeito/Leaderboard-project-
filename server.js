@@ -1,5 +1,8 @@
 const express = require('express');
 const { connectToDatabase, formatDatabaseError } = require('./utils/database');
+const session = require('express-session');
+const dotenv = require('dotenv');
+dotenv.config({path: './config.env'})
 
 // Import route files
 const playerRoutes = require('./routes/player-routes');
@@ -18,6 +21,14 @@ server.use(express.json());
 // Set EJS as the template engine
 server.set('view engine', 'ejs');
 server.set('views', './views');
+
+// Set up session management
+const secret = process.env.SECRET;
+server.use(session({
+    secret: secret,
+    resave: false,
+    saveUninitialized: false
+})); 
 
 // Serve static files from the 'public' folder
 server.use(express.static('public'));

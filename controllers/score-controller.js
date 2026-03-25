@@ -6,9 +6,9 @@ const Game = require('../models/game-model');
 async function getAllScores(req, res) {
     try {
         const scores = await Score.find();
-        res.render('scores', { scores: scores, user: req.currentUser, error: null });
+        res.render('scores', { scores: scores, user: req.session.user, error: null });
     } catch (error) {
-        res.render('scores', { scores: [], user: req.currentUser, error: 'Failed to retrieve scores: ' + error.message });
+        res.render('scores', { scores: [], user: req.session.user, error: 'Failed to retrieve scores: ' + error.message });
     }
 }
 
