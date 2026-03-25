@@ -82,10 +82,11 @@ async function updatePlayer(req, res) {
             return res.render('edit-player', { player: player, error: 'Username and email are required.' });
         }
 
-        await Player.updateOne(
-            { _id: req.params.id },
-            { username: username, email: email }
-        );
+        const player = await Player.findOne({ _id: req.params.id });
+        player.username = username;
+        player.email = email;
+
+        await player.save();
 
         res.redirect('/players');
     } catch (error) {
@@ -100,9 +101,17 @@ async function updatePlayer(req, res) {
 // POST - Delete a player
 async function deletePlayer(req, res) {
     try {
-        await Player.deleteOne({ _id: req.params.id });
+        const player = await Player.findOne({ _id: req.params.id });
+
+        if (!player) {
+            return res.redirect('/players');
+        }
+
+        await player.remove(); 
+
         res.redirect('/players');
     } catch (error) {
+        console.error('Error deleting player:', error);
         res.redirect('/players');
     }
 }

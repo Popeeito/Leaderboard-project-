@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const PlayerReview = require('./player-review-model')
 
 // create a new schema for Player
 const playerSchema = new mongoose.Schema({
@@ -27,6 +28,50 @@ const playerSchema = new mongoose.Schema({
     createdAt: {
         type: Date,
         default: Date.now
+    }
+});
+
+// Middleware to update any other schemas
+playerSchema.post('findOneAndUpdate', async function(doc) {
+    const update = this.getUpdate();
+    const oldUsername = doc.username;
+    const newUsername = update.$set.username;
+
+    if (oldUsername !== newUsername) {
+        try {
+            await PlayerReview.updateMany(
+                { reviewer: oldUsername },
+                { $set: { reviewer: newUsername } }
+            );
+
+            await PlayerReview.updateMany(
+                { reviewee: oldUsername },
+                { $set: { reviewee: newUsername } }
+            );
+
+            console.log(`Updated reviews for player: ${oldUsername} to new username: ${newUsername}`);
+        } catch (error) {
+            console.error("Error updating reviews:", error);
+        }
+    }
+});
+
+// Middleware to update other schemas in case for player deletion
+playerSchema.post('remove', async function(doc) {
+    try {
+        await PlayerReview.updateMany(
+            { reviewer: doc.username },
+            { $set: { reviewer: "Deleted Player" } }
+        );
+
+        await PlayerReview.updateMany(
+            { reviewee: doc.username },
+            { $set: { reviewee: "Deleted Player" } }
+        );
+
+        console.log(`Updated reviews for player: ${doc.username} to "Deleted Player"`);
+    } catch (error) {
+        console.error('Error updating related reviews:', error);
     }
 });
 
