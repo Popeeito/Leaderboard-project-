@@ -208,6 +208,7 @@ async function deleteAccount(req, res) {
 // GET - View Other Player Account
 async function viewPlayerAccount(req, res) {
     const playerName = req.params.username;
+    console.log(playerName)
     const currentUser = req.session.user.username;
 
     if (playerName === currentUser) return res.redirect('/account');
@@ -221,7 +222,7 @@ async function viewPlayerAccount(req, res) {
         // Increment view count
         await Player.updateOne(
             { username: playerName },
-            { views: player.views + 1}   // $inc adds 1 without needing to read the value first
+            { views: player.views + 1 }   
         );
 
         const reviews = await getReviewee(playerName);

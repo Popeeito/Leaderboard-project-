@@ -9,7 +9,7 @@
     <% if (review) { %>
         <p><strong><%=review.reviewer%> -> <%=review.reviewee%></strong></p>
         <p>Posted On: <%=review.createdAt.toLocaleDateString()%></p>
-        <form action="/review/edit:id=<%= review._id %>" method="POST">
+        <form action="/review/edit/<%= review._id %>" method="POST">
             <label for="rating">Rating:</label>
             <select name="rating" id="rating" required>
                 <option value="1" <%= review.rating === 1 ? 'selected' : '' %>>1 - Poor</option>
@@ -28,6 +28,6 @@
         <p>Review not found.</p>
     <% } %>
 
-    <p><a href="/view-account:username=<%=review.reviewee%>">Back</a></p>
+    <p><a href="/view-account/<%=review.reviewee%>">Back</a></p>
 </body>
 </html>

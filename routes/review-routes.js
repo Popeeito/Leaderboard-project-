@@ -6,10 +6,10 @@ const { isAuthenticated } = require('../controllers/auth-controller');
 
 router.post('/review', isAuthenticated, reviewController.createReview)
 
-router.post('/review/delete:id', isAuthenticated, reviewController.deleteReview)
+router.post('/review/delete/:id', isAuthenticated, reviewController.deleteReview)
 
-router.get('/review/edit:id', isAuthenticated, reviewController.showEditReviewForm)
+router.get('/review/edit/:id', isAuthenticated, reviewController.showEditReviewForm)
 
-router.post('/review/edit:id', isAuthenticated, reviewController.editReview)
+router.post('/review/edit/:id', isAuthenticated, reviewController.editReview)
 
 module.exports = router;

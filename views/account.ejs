@@ -84,7 +84,7 @@
                     <td><%=review.comments%></td>
                     <td><%= review.rating ? review.rating + '/5' : 'N/A' %></td>
                     <td><%=review.createdAt.toLocaleDateString()%></td>
-                    <td><form action="/review/delete:id=<%=review._id%>" method="POST"><button type='submit'>Delete</button></form></td>
+                    <td><form action="/review/delete/<%=review._id%>" method="POST"><button type='submit'>Delete</button></form></td>
                 </tr>
             <%})%>
         </table>

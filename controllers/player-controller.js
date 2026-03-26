@@ -118,7 +118,7 @@ async function deletePlayer(req, res) {
 // GET - Show Public Account
 async function showPublicAccount(req, res) {
     try {
-        const player = await Player.findOne({ username: req.params.username }); // ✅ no replace needed
+        const player = await Player.findOne({ username: req.params.username }); 
 
         if (!player) {
             return res.redirect('/leaderboard');
@@ -126,7 +126,7 @@ async function showPublicAccount(req, res) {
 
         await Player.updateOne(
             { username: player.username },
-            { $inc: { views: 1 } } 
+            { views: player.views + 1 } 
         );
 
         const reviews = await getReviewee(player.username);
