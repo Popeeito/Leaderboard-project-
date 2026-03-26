@@ -7,8 +7,7 @@ const { getCurrentUser } = require('./auth-controller');
 async function showLeaderboard(req, res) {
     try {
         const scores = await LeaderboardEntry.find().sort({ score: -1 }).limit(10);
-        const user = getCurrentUser(req);
-        res.render('leaderboard', { scores: scores, user: user, error: null });
+        res.render('leaderboard', { scores: scores, user: req.session.user || null, error: null });
     } catch (error) {
         const user = getCurrentUser(req);
         res.render('leaderboard', { scores: [], user: user, error: 'Failed to load leaderboard: ' + error.message });

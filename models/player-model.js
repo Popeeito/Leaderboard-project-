@@ -30,7 +30,11 @@ const playerSchema = new mongoose.Schema({
     createdAt: {
         type: Date,
         default: Date.now
-    }
+    },
+        views: {
+        type: Number,
+        default: 0
+    },
 });
 
 playerSchema.pre('updateOne', async function() {

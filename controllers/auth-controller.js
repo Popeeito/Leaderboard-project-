@@ -207,7 +207,7 @@ async function deleteAccount(req, res) {
 }
 // GET - View Other Player Account
 async function viewPlayerAccount(req, res) {
-    const playerName = req.params.username.replace(':username=', '');
+    const playerName = req.params.username;
     const currentUser = req.session.user.username;
 
     if (playerName === currentUser) return res.redirect('/account');
@@ -217,6 +217,13 @@ async function viewPlayerAccount(req, res) {
         if (!player) {
             return res.render('view-account', { player: null, error: 'Failed to find account.', reviews: [], averageRating: null, currentUser });
         }
+
+        // Increment view count
+        await Player.updateOne(
+            { username: playerName },
+            { views: player.views + 1}   // $inc adds 1 without needing to read the value first
+        );
+
         const reviews = await getReviewee(playerName);
         const averageRating = await getAverageRating(playerName);
         res.render('view-account', { player, reviews: reviews || [], averageRating, error: null, currentUser });

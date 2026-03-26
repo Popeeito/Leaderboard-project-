@@ -21,6 +21,7 @@
         <p><strong>Email:</strong> <%= player.email %></p>
         <p><strong>Role:</strong> <%= player.role %></p>
         <p><strong>Created At:</strong> <%= player.createdAt.toLocaleDateString() %></p>
+        <p><strong>Profile Views:</strong> <%= player.views || 0 %></p>
         <!-- Admin checks (if you want to show extra info for admins or other roles) -->
         <% if (player.role === 'admin') { %>
             <p>Admin access granted.</p>
@@ -71,7 +72,7 @@
         </form>
         <br>
         <% if (reviews.length > 0) {%>
-            <table border="1">
+            <table border="1" cellpadding="8" cellspacing="0">
                 <tr>
                     <th>Reviewer</th>
                     <th>Comments</th>

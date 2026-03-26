@@ -1,4 +1,5 @@
 const Player = require('../models/player-model');
+const { getAverageRating, getReviewee } = require('./review-controller');
 
 // GET - Show all players
 async function getAllPlayers(req, res) {
@@ -114,11 +115,35 @@ async function deletePlayer(req, res) {
     }
 }
 
+// GET - Show Public Account
+async function showPublicAccount(req, res) {
+    try {
+        const player = await Player.findOne({ username: req.params.username }); // ✅ no replace needed
+
+        if (!player) {
+            return res.redirect('/leaderboard');
+        }
+
+        await Player.updateOne(
+            { username: player.username },
+            { $inc: { views: 1 } } 
+        );
+
+        const reviews = await getReviewee(player.username);
+        const averageRating = await getAverageRating(player.username);
+        res.render('public-account', { player, reviews: reviews || [], averageRating, error: null });
+    } catch (error) {
+        res.render('public-account', { player: null, reviews: [], averageRating: null, error: 'Failed to load account: ' + error.message });
+    }
+}
+
+
 module.exports = {
     getAllPlayers,
     showAddPlayerForm,
     createPlayer,
     showEditPlayerForm,
     updatePlayer,
-    deletePlayer
+    deletePlayer,
+    showPublicAccount
 };
