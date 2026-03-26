@@ -48,36 +48,43 @@ const playerReviews = [
     {
         reviewer: "alice",
         reviewee: "bob",
+        rating: 5,
         comments: "Great team player, always communicates well and supports teammates."
     },
     {
         reviewer: "bob",
         reviewee: "charlie",
+        rating: 3,
         comments: "Very skilled but needs to work on positioning during defense."
     },
     {
         reviewer: "charlie",
         reviewee: "diana",
+        rating: 5,
         comments: "Excellent leader on the field, keeps the team motivated."
     },
     {
         reviewer: "diana",
         reviewee: "alice",
+        rating: 4,
         comments: "Consistently performs well under pressure, a real asset to the team."
     },
     {
         reviewer: "alice",
         reviewee: "charlie",
+        rating: 3,
         comments: "Good stamina and speed, but could improve passing accuracy."
     },
     {
         reviewer: "bob",
         reviewee: "diana",
+        rating: 4,
         comments: "Very creative plays, but sometimes takes unnecessary risks."
     },
     {
         reviewer: "charlie",
         reviewee: "alice",
+        rating: 5,
         comments: "Always punctual and well-prepared, sets a great example for the team."
     }
 ];

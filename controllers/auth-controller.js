@@ -1,7 +1,7 @@
 const Player = require('../models/player-model');
 const PlayerReview = require('../models/player-review-model');
 const bcrypt = require('bcrypt');
-const { getReviewee } = require('./review-controller');
+const { getReviewee, getAverageRating } = require('./review-controller');
 
 // Simple in-memory session store (for demonstration purposes)
 // In a real application, you would use express-session or similar
@@ -111,15 +111,14 @@ async function register(req, res) {
 async function showAccount(req, res) {
     try {
         const player = await Player.findOne({ _id: req.session.user.id });
-
         if (!player) {
-            return req.session.destroy(() => {
-            res.redirect('/login');
-            })}
-        const reviews = await getReviewee(req.session.user.username)
-        res.render('account', { player: player, error: null , reviews: reviews || null});
+            return req.session.destroy(() => res.redirect('/login'));
+        }
+        const reviews = await getReviewee(req.session.user.username);
+        const averageRating = await getAverageRating(req.session.user.username);
+        res.render('account', { player, reviews: reviews || [], averageRating, error: null });
     } catch (error) {
-        res.render('account', { player: null, error: 'Failed to load account: ' + error.message , reviews:null});
+        res.render('account', { player: null, reviews: [], averageRating: null, error: 'Failed to load account: ' + error.message });
     }
 }
 
@@ -207,22 +206,22 @@ async function deleteAccount(req, res) {
     }
 }
 // GET - View Other Player Account
-async function viewPlayerAccount(req,res) {
-    const playerName = req.params.username.replace(':username=','')
-    const currentUser = req.session.user.username
-    if (playerName === currentUser) {
-        return res.redirect('/account')
-    }
+async function viewPlayerAccount(req, res) {
+    const playerName = req.params.username.replace(':username=', '');
+    const currentUser = req.session.user.username;
+
+    if (playerName === currentUser) return res.redirect('/account');
+
     try {
-        const player = await Player.findOne({username: playerName});
+        const player = await Player.findOne({ username: playerName });
         if (!player) {
-            return res.render('view-account', { player: null, error: 'Failed to find account.'})
+            return res.render('view-account', { player: null, error: 'Failed to find account.', reviews: [], averageRating: null, currentUser });
         }
-        const reviews = await getReviewee(playerName) 
-        res.render('view-account', { player: player, error: null , reviews: reviews || [], currentUser});
+        const reviews = await getReviewee(playerName);
+        const averageRating = await getAverageRating(playerName);
+        res.render('view-account', { player, reviews: reviews || [], averageRating, error: null, currentUser });
     } catch (error) {
-        console.error(error)
-        res.render('view-account', { player: null, error: 'Failed to load account: ' + error.message, reviews:null, currentUser});
+        res.render('view-account', { player: null, error: 'Failed to load account: ' + error.message, reviews: [], averageRating: null, currentUser });
     }
 }
 

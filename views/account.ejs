@@ -26,7 +26,32 @@
         <p><strong>Email:</strong> <%= player.email %></p>
         <p><strong>Role:</strong> <%= player.role %></p>
         <p><strong>Created At:</strong> <%= player.createdAt.toLocaleDateString() %></p>
-
+    <% if (averageRating) { %>
+        <p><strong>Rating:</strong>
+            <svg width="110" height="22" viewBox="0 0 110 22" xmlns="http://www.w3.org/2000/svg">
+                <% for (let i = 0; i < 5; i++) { %>
+                    <% const fill = Math.min(1, Math.max(0, averageRating - i)); %>
+                    <% const ox = i * 22; %>
+                    <defs>
+                        <clipPath id="clip-<%= i %>">
+                            <rect x="<%= ox %>" y="0" width="<%= 22 * fill %>" height="22"/>
+                        </clipPath>
+                    </defs>
+                    <!-- Grey background star -->
+                    <polygon
+                        points="<%= ox+11 %>,1 <%= ox+13.9 %>,7 <%= ox+20.5 %>,7.6 <%= ox+15.5 %>,12 <%= ox+17.2 %>,18.5 <%= ox+11 %>,15 <%= ox+4.8 %>,18.5 <%= ox+6.5 %>,12 <%= ox+1.5 %>,7.6 <%= ox+8.1 %>,7"
+                        fill="#e0e0e0"/>
+                    <!-- Amber filled star clipped to fill amount -->
+                    <polygon
+                        points="<%= ox+11 %>,1 <%= ox+13.9 %>,7 <%= ox+20.5 %>,7.6 <%= ox+15.5 %>,12 <%= ox+17.2 %>,18.5 <%= ox+11 %>,15 <%= ox+4.8 %>,18.5 <%= ox+6.5 %>,12 <%= ox+1.5 %>,7.6 <%= ox+8.1 %>,7"
+                        fill="#EF9F27" clip-path="url(#clip-<%= i %>)"/>
+                <% } %>
+            </svg>
+            (<%= averageRating %> / 5)
+        </p>
+    <% } else { %>
+        <p><strong>Rating:</strong> No ratings yet</p>
+    <% } %>
         <p>
             <a href="/account/edit">Edit Account</a>
         </p>
@@ -40,13 +65,15 @@
 
     <br>
     <p><a href="/index.html">Back to Home</a></p>
-
+    
+    <hr>
     <h3>Reviews:</h3>
     <% if (reviews.length >0) {%>
         <table border="1">
             <tr>
                 <th>Reviewer</th>
                 <th>Comments</th>
+                <th>Rating</th>
                 <th>Posted On</th>
                 <th>Admin</th>
             </tr>
@@ -54,6 +81,7 @@
                 <tr>
                     <td><%=review.reviewer%></td>
                     <td><%=review.comments%></td>
+                    <td><%= review.rating ? review.rating + '/5' : 'N/A' %></td>
                     <td><%=review.createdAt.toLocaleDateString()%></td>
                     <td><form action="/review/delete:id=<%=review._id%>" method="POST"><button type='submit'>Delete</button></form></td>
                 </tr>
