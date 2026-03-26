@@ -6,6 +6,7 @@ const Player = require('../models/player-model');
 const Score = require('../models/score-model');
 const Game = require('../models/game-model');
 const LeaderboardEntry = require('../models/leaderboard-entry-model');
+const PlayerReview = require('../models/player-review-model')
 
 // Sample player data with plaintext passwords
 const players = [
@@ -42,6 +43,45 @@ const games = [
     { name: 'Tetris' }
 ];
 
+// Sample review data
+const playerReviews = [
+    {
+        reviewer: "alice",
+        reviewee: "bob",
+        comments: "Great team player, always communicates well and supports teammates."
+    },
+    {
+        reviewer: "bob",
+        reviewee: "charlie",
+        comments: "Very skilled but needs to work on positioning during defense."
+    },
+    {
+        reviewer: "charlie",
+        reviewee: "diana",
+        comments: "Excellent leader on the field, keeps the team motivated."
+    },
+    {
+        reviewer: "diana",
+        reviewee: "alice",
+        comments: "Consistently performs well under pressure, a real asset to the team."
+    },
+    {
+        reviewer: "alice",
+        reviewee: "charlie",
+        comments: "Good stamina and speed, but could improve passing accuracy."
+    },
+    {
+        reviewer: "bob",
+        reviewee: "diana",
+        comments: "Very creative plays, but sometimes takes unnecessary risks."
+    },
+    {
+        reviewer: "charlie",
+        reviewee: "alice",
+        comments: "Always punctual and well-prepared, sets a great example for the team."
+    }
+];
+
 // Async function to seed the database
 async function seedDB() {
     try {
@@ -53,6 +93,7 @@ async function seedDB() {
         await Score.deleteMany({});
         await Game.deleteMany({});
         await LeaderboardEntry.deleteMany({});
+        await PlayerReview.deleteMany({});
         console.log("Existing data cleared");
 
         // Hash passwords for each player
@@ -77,6 +118,10 @@ async function seedDB() {
         // Insert sample leaderboard entries
         await LeaderboardEntry.insertMany(leaderboardEntries);
         console.log("Sample leaderboard entries inserted");
+
+        // Insert sample reviews
+        await PlayerReview.insertMany(playerReviews);
+        console.log("Sample reviews inserted");
 
         console.log("Database seeded successfully!");
         process.exit(0);

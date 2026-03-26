@@ -76,17 +76,15 @@ async function updatePlayer(req, res) {
     try {
         const { username, email } = req.body;
 
-        // Validation
         if (!username || !email) {
             const player = await Player.findOne({ _id: req.params.id });
             return res.render('edit-player', { player: player, error: 'Username and email are required.' });
         }
 
-        const player = await Player.findOne({ _id: req.params.id });
-        player.username = username;
-        player.email = email;
-
-        await player.save();
+        await Player.updateOne( 
+            { _id: req.params.id },
+            { username: username, email: email }
+        );
 
         res.redirect('/players');
     } catch (error) {
@@ -107,7 +105,7 @@ async function deletePlayer(req, res) {
             return res.redirect('/players');
         }
 
-        await player.remove(); 
+        await player.deleteOne(); 
 
         res.redirect('/players');
     } catch (error) {

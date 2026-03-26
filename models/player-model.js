@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 const PlayerReview = require('./player-review-model')
+const LeaderboardEntry = require('./leaderboard-entry-model');
+const Score = require('./score-model')
 
 // create a new schema for Player
 const playerSchema = new mongoose.Schema({
@@ -31,47 +33,62 @@ const playerSchema = new mongoose.Schema({
     }
 });
 
-// Middleware to update any other schemas
-playerSchema.post('findOneAndUpdate', async function(doc) {
+playerSchema.pre('updateOne', async function() {
+    const docToUpdate = await this.model.findOne(this.getQuery());
+    this._oldUsername = docToUpdate?.username;
+});
+
+playerSchema.post('updateOne', async function() {
     const update = this.getUpdate();
-    const oldUsername = doc.username;
-    const newUsername = update.$set.username;
+    const newUsername = update?.$set?.username || update?.username;
+    const oldUsername = this._oldUsername;
 
-    if (oldUsername !== newUsername) {
-        try {
-            await PlayerReview.updateMany(
-                { reviewer: oldUsername },
-                { $set: { reviewer: newUsername } }
-            );
+    if (!oldUsername || !newUsername || oldUsername === newUsername) return;
 
-            await PlayerReview.updateMany(
-                { reviewee: oldUsername },
-                { $set: { reviewee: newUsername } }
-            );
+    try {
+        await PlayerReview.updateMany(
+            { reviewer: oldUsername },
+            { $set: { reviewer: newUsername } }
+        );
+        await PlayerReview.updateMany(
+            { reviewee: oldUsername },
+            { $set: { reviewee: newUsername } }
+        );
+        await LeaderboardEntry.updateMany(
+            { playerName: oldUsername },
+            { $set: { playerName: newUsername } }
+        );
+        await Score.updateMany(
+            { playerName: oldUsername },
+            { $set: { playerName: newUsername } }
+        );
 
-            console.log(`Updated reviews for player: ${oldUsername} to new username: ${newUsername}`);
-        } catch (error) {
-            console.error("Error updating reviews:", error);
-        }
+        console.log(`Updated all records: ${oldUsername} → ${newUsername}`);
+    } catch (error) {
+        console.error("Error updating records:", error);
     }
 });
 
 // Middleware to update other schemas in case for player deletion
-playerSchema.post('remove', async function(doc) {
+playerSchema.post('deleteOne', { document: true, query: false }, async function() {
     try {
         await PlayerReview.updateMany(
-            { reviewer: doc.username },
+            { reviewer: this.username },
             { $set: { reviewer: "Deleted Player" } }
         );
 
         await PlayerReview.updateMany(
-            { reviewee: doc.username },
+            { reviewee: this.username },
             { $set: { reviewee: "Deleted Player" } }
         );
 
-        console.log(`Updated reviews for player: ${doc.username} to "Deleted Player"`);
+        await LeaderboardEntry.deleteMany({ playerName: this.username }); // this works
+        
+        await Score.deleteMany({playerName: this.username});
+
+        console.log(`Deleted score data: ${this.username}`);
     } catch (error) {
-        console.error('Error updating related reviews:', error);
+        console.error('Error cleaning up player data:', error);
     }
 });
 

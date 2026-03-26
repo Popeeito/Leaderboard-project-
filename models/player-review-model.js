@@ -22,7 +22,7 @@ const playerReviewSchema = new mongoose.Schema({
         type: Date,
         default: Date.now  // Automatically set the date when the review is updated
     }
-}, { timestamps: true });  // Add timestamps for createdAt and updatedAt automatically
+});
 
 // Create and export the model
 const PlayerReview = mongoose.model('PlayerReview', playerReviewSchema);

@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const LeaderboardEntry = require('./leaderboard-entry-model')
 
 // create a new schema for Score
 const scoreSchema = new mongoose.Schema({
@@ -24,6 +25,50 @@ const scoreSchema = new mongoose.Schema({
     playedAt: {
         type: Date,
         default: Date.now
+    }
+});
+
+scoreSchema.pre('updateOne', async function() {
+    const docToUpdate = await this.model.findOne(this.getQuery());
+    this._oldDoc = docToUpdate;
+});
+
+scoreSchema.post('updateOne', async function() {
+    const update = this.getUpdate();
+    const oldDoc = this._oldDoc;
+
+    if (!oldDoc) return;
+
+    const newScore = update?.$set?.score ?? update?.score;
+    const newPlayerName = update?.$set?.playerName || update?.playerName;
+    const newGameName = update?.$set?.gameName || update?.gameName;
+
+    try {
+        // Build the leaderboard update object only with changed fields
+        const leaderboardUpdate = {};
+        if (newScore !== undefined && newScore !== oldDoc.score) 
+            leaderboardUpdate.score = newScore;
+        if (newPlayerName && newPlayerName !== oldDoc.playerName) 
+            leaderboardUpdate.playerName = newPlayerName;
+        if (newGameName && newGameName !== oldDoc.gameName) 
+            leaderboardUpdate.gameName = newGameName;
+
+        if (Object.keys(leaderboardUpdate).length === 0) return;
+
+        // Match leaderboard entry by playerName + gameName + old score
+        // to avoid updating wrong entries
+        await LeaderboardEntry.updateMany(
+            { 
+                playerName: oldDoc.playerName,
+                gameName: oldDoc.gameName,
+                score: oldDoc.score
+            },
+            { $set: leaderboardUpdate }
+        );
+
+        console.log(`Updated leaderboard for score change`);
+    } catch (error) {
+        console.error("Error updating leaderboard from score:", error);
     }
 });
 
