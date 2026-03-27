@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head><title>Add Announcement</title></head>
+<body>
+    <h1>Add Announcement</h1>
+
+    <% if (error) { %>
+        <p><%= error %></p>  
+    <% } %>
+
+    <form action="/announcements/add" method="POST">   
+        <label>Title:</label>
+        <input type="text" name="title" required><br><br>
+
+        <label>Content:</label><br>
+        <textarea name="content" required rows="5" cols="30"></textarea><br><br>  
+
+        <label>Category:</label>
+        <select name="category">   
+            <option value="update">Update</option>
+            <option value="event">Event</option>
+            <option value="maintenance">Maintenance</option>
+        </select><br><br>
+
+        <label>Pin this announcement:</label>
+        <input type="checkbox" name="isPinned"><br><br> 
+
+        <button type="submit">Add</button><br>
+    </form>
+
+    <a href="/announcements">Back</a>
+</body>
+</html>

@@ -11,6 +11,7 @@ const gameRoutes = require('./routes/game-routes');
 const authRoutes = require('./routes/auth-routes');
 const leaderboardRoutes = require('./routes/leaderboard-routes');
 const reviewRoutes = require('./routes/review-routes');
+const announcementRoutes = require('./routes/announcement-routes');
 
 // Create an Express server object
 const server = express();
@@ -41,6 +42,7 @@ server.use(gameRoutes);
 server.use(authRoutes);
 server.use(leaderboardRoutes);
 server.use(reviewRoutes);
+server.use(announcementRoutes);
 
 // Route for the home page (index.html)
 server.get('/index.html', (req, res) => {
