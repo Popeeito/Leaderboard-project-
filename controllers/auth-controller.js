@@ -116,7 +116,7 @@ async function showAccount(req, res) {
         }
         const reviews = await getReviewee(req.session.user.username);
         const averageRating = await getAverageRating(req.session.user.username);
-        res.render('account', { player, reviews: reviews || [], averageRating, error: null });
+        res.render('account', { player, reviews: reviews.reverse() || [], averageRating, error: null });
     } catch (error) {
         res.render('account', { player: null, reviews: [], averageRating: null, error: 'Failed to load account: ' + error.message });
     }
@@ -227,7 +227,7 @@ async function viewPlayerAccount(req, res) {
 
         const reviews = await getReviewee(playerName);
         const averageRating = await getAverageRating(playerName);
-        res.render('view-account', { player, reviews: reviews || [], averageRating, error: null, currentUser });
+        res.render('view-account', { player, reviews: reviews.reverse() || [], averageRating, error: null, currentUser });
     } catch (error) {
         res.render('view-account', { player: null, error: 'Failed to load account: ' + error.message, reviews: [], averageRating: null, currentUser });
     }

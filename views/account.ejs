@@ -76,15 +76,13 @@
                 <th>Comments</th>
                 <th>Rating</th>
                 <th>Posted On</th>
-                <th>Admin</th>
             </tr>
             <% reviews.forEach(review => {%>
                 <tr>
                     <td><%=review.reviewer%></td>
                     <td><%=review.comments%></td>
                     <td><%= review.rating ? review.rating + '/5' : 'N/A' %></td>
-                    <td><%=review.createdAt.toLocaleDateString()%></td>
-                    <td><form action="/review/delete/<%=review._id%>" method="POST"><button type='submit'>Delete</button></form></td>
+                    <td><%=review.createdAt.toLocaleDateString()%> <form action="/review/delete/<%=review._id%>" method="POST"><button type='submit'>Delete</button></form></td>
                 </tr>
             <%})%>
         </table>
