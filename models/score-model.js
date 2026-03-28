@@ -28,6 +28,21 @@ const scoreSchema = new mongoose.Schema({
     }
 });
 
+scoreSchema.post('save', async function() {
+    try {
+        await LeaderboardEntry.create({
+            playerName: this.playerName,
+            gameName: this.gameName,
+            score: this.score,
+            difficulty: this.difficulty,
+            playedAt: this.playedAt
+        });
+        console.log(`Leaderboard entry created for new score: ${this.playerName} - ${this.gameName}`);
+    } catch (error) {
+        console.error("Error creating leaderboard entry from score:", error);
+    }
+});
+
 scoreSchema.pre('updateOne', async function() {
     const docToUpdate = await this.model.findOne(this.getQuery());
     this._oldDoc = docToUpdate;
@@ -69,6 +84,19 @@ scoreSchema.post('updateOne', async function() {
         console.log(`Updated leaderboard for score change`);
     } catch (error) {
         console.error("Error updating leaderboard from score:", error);
+    }
+});
+
+scoreSchema.post('deleteOne', { document: true, query: false }, async function() {
+    try {
+        await LeaderboardEntry.deleteOne({
+            playerName: this.playerName,
+            gameName: this.gameName,
+            score: this.score
+        });
+        console.log(`Leaderboard entry deleted for removed score: ${this.playerName} - ${this.gameName}`);
+    } catch (error) {
+        console.error("Error deleting leaderboard entry from score:", error);
     }
 });
 
