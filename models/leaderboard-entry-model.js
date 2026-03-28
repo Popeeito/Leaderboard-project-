@@ -1,6 +1,5 @@
 const mongoose = require('mongoose');
 
-// create a new schema for Leaderboard Entry
 const leaderboardEntrySchema = new mongoose.Schema({
     playerName: {
         type: String,
@@ -31,7 +30,6 @@ const leaderboardEntrySchema = new mongoose.Schema({
     }
 });
 
-// create a new Leaderboard Entry model based on leaderboardEntrySchema
 const LeaderboardEntry = mongoose.model('LeaderboardEntry', leaderboardEntrySchema, 'leaderboard_entries');
 
 module.exports = LeaderboardEntry;
