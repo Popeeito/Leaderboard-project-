@@ -5,8 +5,8 @@
 </head>
 <body>
     <h2>Top 10 Leaderboard</h2>
-    <% if (user && user.role === 'admin') { %>
-    <a href="/announcements">Manage Announcements</a>
+    <% if (user) { %>
+    <a href="/announcements">Announcements</a>
     <% } %>
 
     <% if (user) { %>

@@ -7,6 +7,7 @@ const Score = require('../models/score-model');
 const Game = require('../models/game-model');
 const LeaderboardEntry = require('../models/leaderboard-entry-model');
 const PlayerReview = require('../models/player-review-model')
+const Announcement = require('../models/announcement-model');
 
 // Sample player data with plaintext passwords
 const players = [
@@ -89,6 +90,110 @@ const playerReviews = [
     }
 ];
 
+const announcements = [
+    // ─────────────── UPDATES ───────────────
+    {
+        title: "New Leaderboard System Launched!",
+        content: "We've completely revamped the leaderboard system! Players can now view difficulty-weighted rankings, per-game leaderboards, and overall player standings. Check out your new stats today!",
+        postedBy: "admin",
+        category: "update",
+        isPinned: true,
+        createdAt: new Date("2025-01-15T10:00:00Z")
+    },
+    {
+        title: "Player Review Feature Now Live",
+        content: "You can now leave reviews for fellow players! Rate your teammates, share feedback, and build your reputation within the community. Navigate to any player's profile to get started.",
+        postedBy: "admin",
+        category: "update",
+        isPinned: false,
+        createdAt: new Date("2025-02-01T14:30:00Z")
+    },
+    {
+        title: "Difficulty Multiplier Adjustments",
+        content: "We've rebalanced the difficulty multipliers for score calculations. Easy remains at 1.0x, Medium has been adjusted to 1.5x, and Hard now awards a 2.0x multiplier. Leaderboards have been recalculated accordingly.",
+        postedBy: "admin",
+        category: "update",
+        isPinned: false,
+        createdAt: new Date("2025-02-20T09:00:00Z")
+    },
+    {
+        title: "Profile Customization Options Added",
+        content: "Players can now customize their profiles with avatars, bios, and display badges earned from achievements. Show off your gaming personality!",
+        postedBy: "admin",
+        category: "update",
+        isPinned: false,
+        createdAt: new Date("2025-03-10T11:00:00Z")
+    },
+
+    // ─────────────── EVENTS ───────────────
+    {
+        title: "Space Invaders Weekend Tournament",
+        content: "Join us this Saturday and Sunday for the ultimate Space Invaders showdown! Top 3 players on the hard difficulty leaderboard will receive exclusive badges and bonus points. Registration opens Friday at 6 PM.",
+        postedBy: "admin",
+        category: "event",
+        isPinned: true,
+        createdAt: new Date("2025-03-05T16:00:00Z")
+    },
+    {
+        title: "Pac-Man Community Challenge",
+        content: "Can the community collectively score 1,000,000 points in Pac-Man this month? Every score submitted counts toward the goal. If we hit the target, all participants unlock the 'Pac-Master' badge!",
+        postedBy: "admin",
+        category: "event",
+        isPinned: false,
+        createdAt: new Date("2025-03-15T08:00:00Z")
+    },
+    {
+        title: "Tetris Marathon — 24-Hour Stream Event",
+        content: "Our top-ranked Tetris players will be competing in a 24-hour marathon stream on April 5th. Watch live, cheer on your favorites, and participate in chat giveaways throughout the event!",
+        postedBy: "admin",
+        category: "event",
+        isPinned: false,
+        createdAt: new Date("2025-03-28T12:00:00Z")
+    },
+    {
+        title: "Spring Championship 2025",
+        content: "The Spring Championship is here! Compete across all three games — Space Invaders, Pac-Man, and Tetris — for the title of Ultimate Gamer. Qualifying rounds begin April 14th. Only hard difficulty scores count!",
+        postedBy: "admin",
+        category: "event",
+        isPinned: true,
+        createdAt: new Date("2025-04-01T10:00:00Z")
+    },
+
+    // ─────────────── MAINTENANCE ───────────────
+    {
+        title: "Scheduled Server Maintenance — Jan 20",
+        content: "Our servers will undergo routine maintenance on January 20th from 2:00 AM to 6:00 AM UTC. During this window, the platform will be temporarily unavailable. All progress will be saved automatically before the downtime begins.",
+        postedBy: "admin",
+        category: "maintenance",
+        isPinned: false,
+        createdAt: new Date("2025-01-18T15:00:00Z")
+    },
+    {
+        title: "Database Migration Notice",
+        content: "We will be migrating our database infrastructure on February 10th to improve performance and reliability. Expected downtime is 1-2 hours starting at 3:00 AM UTC. Score submissions will be temporarily disabled.",
+        postedBy: "admin",
+        category: "maintenance",
+        isPinned: false,
+        createdAt: new Date("2025-02-08T10:00:00Z")
+    },
+    {
+        title: "Emergency Hotfix Applied",
+        content: "A critical bug was discovered that caused some scores on hard difficulty to not apply the correct multiplier. The issue has been patched and all affected scores have been recalculated. We apologize for the inconvenience.",
+        postedBy: "admin",
+        category: "maintenance",
+        isPinned: false,
+        createdAt: new Date("2025-03-02T22:30:00Z")
+    },
+    {
+        title: "Upcoming Security Update — April 12",
+        content: "A mandatory security update will be deployed on April 12th at 1:00 AM UTC. The platform will be in read-only mode for approximately 30 minutes. You will not be able to submit scores or reviews during this period.",
+        postedBy: "admin",
+        category: "maintenance",
+        isPinned: true,
+        createdAt: new Date("2025-04-10T09:00:00Z")
+    }
+];
+
 // Async function to seed the database
 async function seedDB() {
     try {
@@ -101,6 +206,7 @@ async function seedDB() {
         await Game.deleteMany({});
         await LeaderboardEntry.deleteMany({});
         await PlayerReview.deleteMany({});
+        await Announcement.deleteMany({});
         console.log("Existing data cleared");
 
         // Hash passwords for each player
@@ -130,6 +236,10 @@ async function seedDB() {
         await PlayerReview.insertMany(playerReviews);
         console.log("Sample reviews inserted");
 
+        // Insert Announcements
+        await Announcement.insertMany(announcements);
+        console.log("Sample announcemnets inserted");
+        
         console.log("Database seeded successfully!");
         process.exit(0);
     } catch (error) {
