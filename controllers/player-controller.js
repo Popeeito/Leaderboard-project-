@@ -106,9 +106,20 @@ async function deletePlayer(req, res) {
             return res.redirect('/players');
         }
 
-        await player.deleteOne(); 
+        const isDeletingSelf = player.username === req.session.user.username;
 
-        res.redirect('/players');
+        await player.deleteOne();
+
+        if (isDeletingSelf) {
+            return req.session.destroy((err) => { 
+                if (err) {
+                    console.error('Error destroying session:', err);
+                }
+                res.redirect('/login'); 
+            });
+        }
+
+        res.redirect('/players'); 
     } catch (error) {
         console.error('Error deleting player:', error);
         res.redirect('/players');

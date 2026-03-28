@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 const PlayerReview = require('./player-review-model')
 const LeaderboardEntry = require('./leaderboard-entry-model');
-const Score = require('./score-model')
+const Score = require('./score-model');
+const Announcement = require('./announcement-model');
 
 // create a new schema for Player
 const playerSchema = new mongoose.Schema({
@@ -66,6 +67,10 @@ playerSchema.post('updateOne', async function() {
             { playerName: oldUsername },
             { $set: { playerName: newUsername } }
         );
+        await Announcement.updateMany(
+            { postedBy: oldUsername },
+            { $set: { postedBy: newUsername} }
+        );
 
         console.log(`Updated all records: ${oldUsername} → ${newUsername}`);
     } catch (error) {
@@ -84,6 +89,11 @@ playerSchema.post('deleteOne', { document: true, query: false }, async function(
         await PlayerReview.updateMany(
             { reviewee: this.username },
             { $set: { reviewee: "Deleted Player" } }
+        );
+
+        await Announcement.updateMany(
+            { postedBy: this.username },
+            { $set: { postedBy: "Deleted Admin"}}
         );
 
         await LeaderboardEntry.deleteMany({ playerName: this.username }); // this works
