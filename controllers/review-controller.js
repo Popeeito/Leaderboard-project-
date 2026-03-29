@@ -103,6 +103,9 @@ async function getAverageRating(reviewee) {
                 count ++
             }
         })
+        if (count===0) {
+            return null
+        }
 
         return (totalRating /count).toFixed(1);
     } catch (error) {
