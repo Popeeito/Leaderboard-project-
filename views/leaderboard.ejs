@@ -5,9 +5,8 @@
 </head>
 <body>
     <h2>Top 10 Leaderboard</h2>
-    <% if (user) { %>
+    
     <a href="/announcements">Announcements</a>
-    <% } %>
 
     <% if (user) { %>
         <p>Logged in as: <strong><%= user.username %></strong> (<%= user.role %>)
