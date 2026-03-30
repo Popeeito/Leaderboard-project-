@@ -7,8 +7,7 @@ const gameCommentSchema = new mongoose.Schema({
     },
     gameName: {
         type: String,
-        required: [true, 'A game comment must have a game name'],
-        unique: true
+        required: [true, 'A game comment must have a game name']
     },
     author: {
         type: String,
