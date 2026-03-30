@@ -13,6 +13,18 @@ const gameSchema = new mongoose.Schema({
     createdAt: {
         type: Date,
         default: Date.now
+    },
+    description: {
+        type: String,
+        required: [true, 'A game must have a description']
+    },
+    developer: {
+        type: String,
+        required: [true, 'A game must have a developer']
+    },
+    releaseYear: {
+        type: Number,
+        required: [true, 'A game must have a release year']
     }
 });
 

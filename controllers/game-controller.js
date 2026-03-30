@@ -18,14 +18,17 @@ function showAddGameForm(req, res) {
 // POST - Create a new game
 async function createGame(req, res) {
     try {
-        const { name } = req.body;
+        const { name, description, developer, releaseYear } = req.body;
 
         if (!name) {
             return res.render('add-game', { error: 'Game name is required.' });
         }
 
         await Game.create({
-            name: name
+            name: name,
+            description: description,
+            developer: developer,
+            releaseYear: releaseYear
         });
 
         res.redirect('/games');
@@ -53,7 +56,7 @@ async function showEditGameForm(req, res) {
 // POST - Update a game
 async function updateGame(req, res) {
     try {
-        const { name } = req.body;
+        const { name, description, developer, releaseYear } = req.body;
 
         if (!name) {
             const game = await Game.findOne({ _id: req.params.id });
@@ -62,7 +65,12 @@ async function updateGame(req, res) {
 
         await Game.updateOne(
             { _id: req.params.id },
-            { name: name }
+            {
+                name: name,
+                description: description,
+                developer: developer,
+                releaseYear: releaseYear
+            }
         );
 
         res.redirect('/games');

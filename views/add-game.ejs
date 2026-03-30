@@ -11,8 +11,15 @@
     <% } %>
 
     <form action="/games/add" method="post">
-        <label for="name">Game Name:</label><br>
+        <label for="name">Game Name: </label>
         <input type="text" id="name" name="name" required><br><br>
+        <label for="description">Description:</label><br>
+        <textarea id="description" name="description" rows="4" cols="60" required></textarea><br><br>
+        <label for="developer">Developer: </label>
+        <input type="text" id="developer" name="developer" required><br><br>
+        <label for="releaseYear">Release Year: </label>
+        <input type="number" id="releaseYear" name="releaseYear"><br><br>
+
 
         <button type="submit">Add Game</button>
     </form>

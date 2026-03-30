@@ -22,7 +22,9 @@
 
     <% if (game) { %>
         <p><strong>Game:</strong> <%= game.name %></p>
-        <p><strong>Created At:</strong> <%= game.createdAt.toLocaleDateString() %></p>
+        <p><strong>Developed by:</strong> <%= game.developer %></p>
+        <p><strong>Released in:</strong> <%= game.releaseYear %></p>
+        <p><strong>Added on:</strong> <%= game.createdAt.toLocaleDateString() %></p>
 
         <hr>
         <h3>Write a comment:</h3>
@@ -35,7 +37,7 @@
         <br>
         <h3>Comments:</h3>
         <% if (comments.length > 0) { %>
-            <table border="1">
+            <table border="1" cellpadding="8" cellspacing="0">
                 <tr>
                     <th>Author</th>
                     <th>Comments</th>

@@ -26,13 +26,17 @@
             <tr>
                 <th>No.</th>
                 <th>Game Name</th>
-                <th>Created At</th>
+                <th>Developed By</th>
+                <th>Released In</th>
+                <th>Added On</th>
                 <th>Actions</th>
             </tr>
             <% games.forEach((game, index) => { %>
                 <tr>
                     <td><%= index + 1 %></td>
                     <td><%= game.name %></td>
+                    <td><%= game.developer %></td>
+                    <td><%= game.releaseYear %></td>
                     <td><%= game.createdAt.toLocaleDateString() %></td>
                     <td>
                         <a href="/games/<%= game._id %>/comments">View Comments</a>
