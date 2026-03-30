@@ -1,0 +1,58 @@
+<html>
+<head><title>Announcements</title></head>
+<body>
+
+    <h1> Announcements</h1>
+
+    <% if (error) { %>
+        <p><b>Error:</b> <%= error %></p>
+    <% } %>
+
+    <% if (user && user.role === 'admin') { %>
+        <a href="/announcements/add">Add Announcement</a>
+    <% } %>
+
+    <hr>
+
+    <% if (announcements.length === 0) { %>
+        <p>No announcements yet.</p>
+    <% } %>
+
+    <% for (let i = 0; i < announcements.length; i++) { %>
+        <div>
+            <% if (announcements[i].isPinned) { %>
+                <span> PINNED</span><br>
+            <% } %>
+
+            <h2><%= announcements[i].title %></h2>
+            <p><%= announcements[i].content %></p>
+
+            <table>
+                <tr>
+                    <td><b>Category:</b></td>
+                    <td><%= announcements[i].category %></td>
+                </tr>
+                <tr>
+                    <td><b>Posted by:</b></td>
+                    <td><%= announcements[i].postedBy %></td>
+                </tr>
+                <tr>
+                    <td><b>Date:</b></td>
+                    <td><%= announcements[i].createdAt.toDateString() %></td>
+                </tr>
+            </table>
+
+            <% if (user && user.role === 'admin') { %>
+                <a href="/announcements/edit/<%= announcements[i]._id %>">[Edit]</a>
+                <br><br>
+                <form action="/announcements/delete/<%= announcements[i]._id %>" method="POST" >
+                    <button type="submit">Delete</button>
+                </form>
+            <% } %>
+        </div>
+        <hr>
+    <% } %>
+
+    <a href="/leaderboard">← Back to Leaderboard</a>
+</body>
+</html>

@@ -14,38 +14,55 @@ A web application for tracking game scores and displaying a top 10 leaderboard. 
 ```
 game-scoreboard/
 ├── controllers/
+│   ├── announcement-controller.js
 │   ├── auth-controller.js
 │   ├── game-controller.js
 │   ├── leaderboard-controller.js
 │   ├── player-controller.js
+│   ├── review-controller.js      
 │   └── score-controller.js
 ├── data/
 │   └── seed.js
 ├── models/
+│   ├── announcement-model.js
 │   ├── game-model.js
 │   ├── player-model.js
 │   └── score-model.js
 ├── public/
 │   └── index.html
 ├── routes/
+│   ├── announcement-routes.js
 │   ├── auth-routes.js
 │   ├── game-routes.js
 │   ├── leaderboard-routes.js
 │   ├── player-routes.js
+│   ├── review-routes.js 
 │   └── score-routes.js
 ├── views/
+│   ├── account.ejs                 
+│   ├── add-announcement.ejs 
 │   ├── add-game.ejs
+│   ├── add-leaderboard.ejs
 │   ├── add-player.ejs
 │   ├── add-score.ejs
+│   ├── announcements.ejs 
+│   ├── edit-account.ejs 
+│   ├── edit-announcement.ejs 
 │   ├── edit-game.ejs
+│   ├── edit-leaderboard.ejs
 │   ├── edit-player.ejs
+│   ├── edit-review.ejs
 │   ├── edit-score.ejs
 │   ├── games.ejs
 │   ├── leaderboard.ejs
+│   ├── leaderboard-manage.ejs 
 │   ├── login.ejs
 │   ├── players.ejs
+│   ├── public-account.ejs
 │   ├── register.ejs
-│   └── scores.ejs
+│   ├── scores.ejs
+|   └── view-account.ejs 
+
 ├── config.env
 ├── package.json
 ├── README.md

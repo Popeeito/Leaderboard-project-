@@ -77,6 +77,10 @@ async function showEditScoreForm(req, res) {
         if (!scoreEntry) {
             return res.render('edit-score', { scoreEntry: null, players: players, games: games, error: 'Score not found.' });
         }
+        // check if player owns this score
+        if (scoreEntry.playerName !== req.session.user.username && req.session.user.role !== 'admin') {
+            return res.redirect('/scores');
+        }
         res.render('edit-score', { scoreEntry: scoreEntry, players: players, games: games, error: null });
     } catch (error) {
         res.render('edit-score', { scoreEntry: null, players: [], games: [], error: 'Failed to load score: ' + error.message });
@@ -86,11 +90,17 @@ async function showEditScoreForm(req, res) {
 // POST - Update a score
 async function updateScore(req, res) {
     try {
+        // find the score first
+        const scoreEntry = await Score.findOne({ _id: req.params.id });
+        // then check ownership
+        if (scoreEntry.playerName !== req.session.user.username && req.session.user.role !== 'admin') {
+            return res.redirect('/scores');
+        }
         const { playerName, gameName, score, difficulty, playedAt } = req.body;
 
         // Validation
         if (!playerName || !gameName || score === undefined || score === '' || !playedAt) {
-            const scoreEntry = await Score.findOne({ _id: req.params.id });
+        
             const players = await Player.find();
             const games = await Game.find();
             return res.render('edit-score', { scoreEntry: scoreEntry, players: players, games: games, error: 'All fields are required.' });
@@ -98,7 +108,7 @@ async function updateScore(req, res) {
 
         const scoreNum = Number(score);
         if (isNaN(scoreNum) || scoreNum < 0) {
-            const scoreEntry = await Score.findOne({ _id: req.params.id });
+            
             const players = await Player.find();
             const games = await Game.find();
             return res.render('edit-score', { scoreEntry: scoreEntry, players: players, games: games, error: 'Score must be a non-negative number.' });
@@ -118,6 +128,14 @@ async function updateScore(req, res) {
 // POST - Delete a score
 async function deleteScore(req, res) {
     try {
+        // find the score first
+        const scoreEntry = await Score.findOne({ _id: req.params.id });
+
+        // then check ownership
+        if (scoreEntry.playerName !== req.session.user.username && req.session.user.role !== 'admin') {
+            return res.redirect('/scores');
+        }
+
         await Score.deleteOne({ _id: req.params.id });
         res.redirect('/scores');
     } catch (error) {

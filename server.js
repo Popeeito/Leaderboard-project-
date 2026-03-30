@@ -12,6 +12,7 @@ const authRoutes = require('./routes/auth-routes');
 const leaderboardRoutes = require('./routes/leaderboard-routes');
 const reviewRoutes = require('./routes/review-routes');
 const gameCommentRoutes = require('./routes/game-comment-routes');
+const announcementRoutes = require('./routes/announcement-routes');
 
 // Create an Express server object
 const server = express();

@@ -21,8 +21,14 @@ const playerReviewSchema = new mongoose.Schema({
     updatedAt: {
         type: Date,
         default: Date.now  // Automatically set the date when the review is updated
+    },
+    rating: {
+        type: Number,
+        required: [true, "A review must have a rating."],
+        min: [1, "Rating must be at least 1"],
+        max: [5, "Rating must be at most 5"]
     }
-}, { timestamps: true });  // Add timestamps for createdAt and updatedAt automatically
+});
 
 // Create and export the model
 const PlayerReview = mongoose.model('PlayerReview', playerReviewSchema);

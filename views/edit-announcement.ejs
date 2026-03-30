@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head><title>Edit Announcement</title></head>
+<body>
+    <h1>Edit Announcement</h1>
+
+    <% if (error) { %>
+        <p><%= error %></p>   
+    <% } %>
+
+    <form action="/announcements/edit/<%= announcement._id %>" method="POST">   
+        <label>Title:</label>
+        <input type="text" name="title" value="<%= announcement.title %>" required><br>   
+
+        <label>Content:</label>
+        <textarea name="content" required><%= announcement.content %></textarea><br>   
+        <label>Category:</label>
+        <select name="category">
+            <option value="update" <%= announcement.category === 'update' ? 'selected' : '' %>>Update</option>
+            <option value="event" <%= announcement.category === 'event' ? 'selected' : '' %>>Event</option>
+            <option value="maintenance" <%= announcement.category === 'maintenance' ? 'selected' : '' %>>Maintenance</option>
+        </select><br>
+
+        <label>Pin this announcement:</label>
+        <input type="checkbox" name="isPinned" <%= announcement.isPinned ? 'checked' : '' %>><br>   
+
+        <button type="submit">Update</button>
+    </form>
+
+    <a href="/announcements">Back</a>
+</body>
+</html>

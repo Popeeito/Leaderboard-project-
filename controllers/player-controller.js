@@ -1,6 +1,7 @@
 const Player = require('../models/player-model');
+const { getAverageRating, getReviewee } = require('./review-controller');
 
-// GET - Show all players
+// get - show all players from database
 async function getAllPlayers(req, res) {
     try {
         const players = await Player.find();
@@ -10,37 +11,37 @@ async function getAllPlayers(req, res) {
     }
 }
 
-// GET - Show add player form
+// get - show add player form
 function showAddPlayerForm(req, res) {
     res.render('add-player', { error: null });
 }
 
-// POST - Create a new player
+// post - save new player to database
 async function createPlayer(req, res) {
     try {
         const { username, email, password } = req.body;
 
-        // Validation: check all fields are provided
+        // check if all fields are provided
         if (!username || !email || !password) {
             return res.render('add-player', { error: 'All fields are required.' });
         }
 
-        // Validation: check username length
+        //  check username length
         if (username.length < 3 || username.length > 20) {
             return res.render('add-player', { error: 'Username must be between 3 and 20 characters.' });
         }
 
-        // Validation: check password length
+        // check password length
         if (password.length < 6) {
             return res.render('add-player', { error: 'Password must be at least 6 characters.' });
         }
 
-        // Validation: check email format
+        // check email format
         if (!email.includes('@')) {
             return res.render('add-player', { error: 'Please enter a valid email address.' });
         }
 
-        // Create the player in the database
+        // create the player in the database
         await Player.create({
             username: username,
             email: email,
@@ -50,7 +51,7 @@ async function createPlayer(req, res) {
 
         res.redirect('/players');
     } catch (error) {
-        // Handle duplicate key error
+        // handle duplicate key error
         if (error.code === 11000) {
             return res.render('add-player', { error: 'Username or email already exists.' });
         }
@@ -58,7 +59,7 @@ async function createPlayer(req, res) {
     }
 }
 
-// GET - Show edit player form
+// get - load edit player form with player data
 async function showEditPlayerForm(req, res) {
     try {
         const player = await Player.findOne({ _id: req.params.id });
@@ -71,22 +72,20 @@ async function showEditPlayerForm(req, res) {
     }
 }
 
-// POST - Update a player
+// post - update player details in database
 async function updatePlayer(req, res) {
     try {
         const { username, email } = req.body;
-
-        // Validation
+        // ensures fields are not empty
         if (!username || !email) {
             const player = await Player.findOne({ _id: req.params.id });
             return res.render('edit-player', { player: player, error: 'Username and email are required.' });
         }
 
-        const player = await Player.findOne({ _id: req.params.id });
-        player.username = username;
-        player.email = email;
-
-        await player.save();
+        await Player.updateOne( 
+            { _id: req.params.id },
+            { username: username, email: email }
+        );
 
         res.redirect('/players');
     } catch (error) {
@@ -98,7 +97,7 @@ async function updatePlayer(req, res) {
     }
 }
 
-// POST - Delete a player
+// post - delete a player from database
 async function deletePlayer(req, res) {
     try {
         const player = await Player.findOne({ _id: req.params.id });
@@ -106,15 +105,49 @@ async function deletePlayer(req, res) {
         if (!player) {
             return res.redirect('/players');
         }
+        
+        const isDeletingSelf = player.username === req.session.user.username;
 
-        await player.remove(); 
+        await player.deleteOne();
 
-        res.redirect('/players');
+        if (isDeletingSelf) {
+            return req.session.destroy((err) => { 
+                if (err) {
+                    console.error('Error destroying session:', err);
+                }
+                res.redirect('/login'); 
+            });
+        }
+
+        res.redirect('/players'); 
     } catch (error) {
         console.error('Error deleting player:', error);
         res.redirect('/players');
     }
 }
+
+// get - show public account
+async function showPublicAccount(req, res) {
+    try {
+        const player = await Player.findOne({ username: req.params.username }); 
+
+        if (!player) {
+            return res.redirect('/leaderboard');
+        }
+
+        await Player.updateOne(
+            { username: player.username },
+            { views: player.views + 1 } 
+        );
+
+        const reviews = await getReviewee(player.username);
+        const averageRating = await getAverageRating(player.username);
+        res.render('public-account', { player, reviews: reviews || [], averageRating, error: null });
+    } catch (error) {
+        res.render('public-account', { player: null, reviews: [], averageRating: null, error: 'Failed to load account: ' + error.message });
+    }
+}
+
 
 module.exports = {
     getAllPlayers,
@@ -122,5 +155,6 @@ module.exports = {
     createPlayer,
     showEditPlayerForm,
     updatePlayer,
-    deletePlayer
+    deletePlayer,
+    showPublicAccount
 };

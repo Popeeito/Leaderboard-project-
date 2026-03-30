@@ -5,6 +5,8 @@
 </head>
 <body>
     <h2>Top 10 Leaderboard</h2>
+    
+    <a href="/announcements">Announcements</a>
 
     <% if (user) { %>
         <p>Logged in as: <strong><%= user.username %></strong> (<%= user.role %>)
@@ -13,7 +15,6 @@
         <% if (user.role === 'admin') { %>
             | <a href="/players">Manage Players</a>
             | <a href="/games">Manage Games</a>
-            | <a href="/leaderboard/manage">Manage Leaderboard</a>
         <% } %>
         | <a href="/logout">Logout</a>
         </p>
@@ -24,7 +25,15 @@
     <% if (error) { %>
         <p style="color: red;"><%= error %></p>
     <% } %>
-
+        <form action="/leaderboard" method="GET">
+            Filter by:
+            <select id="recent" name="recent" onchange="this.form.requestSubmit()">
+                <option value="allTime"   <%= recent === 'allTime'   ? 'selected' : '' %>>All Time</option>
+                <option value="thisMonth" <%= recent === 'thisMonth' ? 'selected' : '' %>>This Month</option>
+                <option value="today"     <%= recent === 'today'     ? 'selected' : '' %>>Today</option>
+            </select>
+        </form>
+        <br>
     <% if (scores.length === 0) { %>
         <p>No leaderboard entries recorded yet.</p>
     <% } else { %>
