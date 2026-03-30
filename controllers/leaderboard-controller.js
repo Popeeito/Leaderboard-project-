@@ -6,9 +6,21 @@ const { getCurrentUser } = require('./auth-controller');
 // GET - Show leaderboard (top 10 entries sorted by highest)
 async function showLeaderboard(req, res) {
     try {
-        const scores = await LeaderboardEntry.find().sort({ score: -1 }).limit(10);
+        const scores = await LeaderboardEntry.find().sort({ score: -1 }).limit(10).lean();
+        const games = await Game.find().lean();
+        const gameIdsByName = {};
+
+        games.forEach(game => {
+            gameIdsByName[game.name] = game._id.toString();
+        });
+
+        const scoresWithGameIds = scores.map(entry => ({
+            ...entry,
+            gameId: gameIdsByName[entry.gameName] || null
+        }));
+
         const user = getCurrentUser(req);
-        res.render('leaderboard', { scores: scores, user: user, error: null });
+        res.render('leaderboard', { scores: scoresWithGameIds, user: user, error: null });
     } catch (error) {
         const user = getCurrentUser(req);
         res.render('leaderboard', { scores: [], user: user, error: 'Failed to load leaderboard: ' + error.message });

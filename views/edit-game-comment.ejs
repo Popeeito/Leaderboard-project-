@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Game Comment</title>
+</head>
+<body>
+    <h2>Edit Game Comment</h2>
+
+    <% if (error) { %>
+        <p style="color: red;"><%= error %></p>
+    <% } %>
+
+    <% if (comment) { %>
+        <p><strong><%= comment.author %> -> <%= comment.gameName %></strong></p>
+        <p>Posted On: <%= comment.createdAt.toLocaleDateString() %></p>
+        <form action="/games/comments/edit/<%= comment._id %>" method="POST">
+            <label for="comments">Comments:</label><br>
+            <textarea id="comments" name="comments" rows="4" cols="60"><%= comment.comments %></textarea>
+            <br>
+            <button type="submit">Edit Comment</button>
+        </form>
+        <p><a href="/games/<%= comment.gameId %>/comments">Back</a></p>
+    <% } else { %>
+        <p>Comment not found.</p>
+    <% } %>
+</body>
+</html>

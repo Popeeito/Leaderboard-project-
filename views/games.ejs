@@ -36,6 +36,8 @@
                     <td><%= game.name %></td>
                     <td><%= game.createdAt.toLocaleDateString() %></td>
                     <td>
+                        <a href="/games/<%= game._id %>/comments">View Comments</a>
+                        |
                         <a href="/games/edit/<%= game._id %>">Edit</a>
                         |
                         <form action="/games/delete/<%= game._id %>" method="post" style="display:inline;">

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Game Comments - Game Scoreboard</title>
+</head>
+<body>
+    <h2>Game Comments</h2>
+
+    <p>
+        <a href="/leaderboard">Leaderboard</a> |
+        <a href="/account">My Account</a> |
+        <a href="/scores">Manage Scores</a> |
+        <% if (currentRole === 'admin') { %>
+            <a href="/games">Manage Games</a> |
+        <% } %>
+        <a href="/logout">Logout</a>
+    </p>
+
+    <% if (error) { %>
+        <p style="color: red;"><%= error %></p>
+    <% } %>
+
+    <% if (game) { %>
+        <p><strong>Game:</strong> <%= game.name %></p>
+        <p><strong>Created At:</strong> <%= game.createdAt.toLocaleDateString() %></p>
+
+        <hr>
+        <h3>Write a comment:</h3>
+        <form action="/games/<%= game._id %>/comments" method="POST">
+            <textarea id="comments" name="comments" rows="4" cols="60"></textarea>
+            <br>
+            <button type="submit">Submit Comment</button>
+        </form>
+
+        <br>
+        <h3>Comments:</h3>
+        <% if (comments.length > 0) { %>
+            <table border="1">
+                <tr>
+                    <th>Author</th>
+                    <th>Comments</th>
+                    <th>Posted On</th>
+                    <th>Actions</th>
+                </tr>
+                <% comments.forEach(comment => { %>
+                    <tr>
+                        <td><%= comment.author %></td>
+                        <td><%= comment.comments %></td>
+                        <td><%= comment.createdAt.toLocaleDateString() %></td>
+                        <td>
+                            <% if (comment.author === currentUser) { %>
+                                <a href="/games/comments/edit/<%= comment._id %>">Edit</a>
+                                |
+                                <form action="/games/comments/delete/<%= comment._id %>" method="POST" style="display:inline;">
+                                    <button type="submit">Delete</button>
+                                </form>
+                            <% } %>
+                        </td>
+                    </tr>
+                <% }) %>
+            </table>
+        <% } else { %>
+            <p>No comments yet.</p>
+        <% } %>
+    <% } else { %>
+        <p>Game not found.</p>
+    <% } %>
+
+    <br>
+    <p><a href="/index.html">Back to Home</a></p>
+</body>
+</html>
