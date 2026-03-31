@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const LeaderboardEntry = require('./leaderboard-entry-model')
 const Score = require('./score-model')
+const GameComment = require('./game-comment-model')
 
 // create a new schema for Game
 const gameSchema = new mongoose.Schema({
@@ -12,6 +13,18 @@ const gameSchema = new mongoose.Schema({
     createdAt: {
         type: Date,
         default: Date.now
+    },
+    description: {
+        type: String,
+        required: [true, 'A game must have a description']
+    },
+    developer: {
+        type: String,
+        required: [true, 'A game must have a developer']
+    },
+    releaseYear: {
+        type: Number,
+        required: [true, 'A game must have a release year']
     }
 });
 
@@ -36,6 +49,10 @@ gameSchema.post('updateOne', async function() {
             { gameName: oldGameName },
             { $set: { gameName: newGameName } }
         );
+        await GameComment.updateMany(
+            { gameName : oldGameName },
+            { $set: { gameName: newGameName}}
+        );
         console.log(`Updated all records: ${oldGameName} → ${newGameName}`);
     } catch (error) {
         console.error("Error updating game records:", error);
@@ -47,6 +64,8 @@ gameSchema.post('deleteOne', { document: true, query: false }, async function() 
         await LeaderboardEntry.deleteMany({ gameName: this.name }); 
         
         await Score.deleteMany({gameName: this.name});
+
+        await GameComment.deleteMany({gameName: this.name});
 
         console.log(`Deleted all game data: ${this.name}`);
     } catch (error) {

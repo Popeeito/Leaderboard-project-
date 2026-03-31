@@ -78,17 +78,19 @@
                     <th>Comments</th>
                     <th>Rating</th>
                     <th>Posted On</th>
+                    <th>Actions</th>
                 </tr>
             <% reviews.forEach(review => {%>
                 <tr>
                     <td><a href="/view-account/<%= review.reviewer %>"><%=review.reviewer%></a></td>
-                    <td><%=review.comments%>
-                    <% if (review.reviewer === currentUser) {%>
-                        <br><a href="/review/edit/<%=review._id%>">Edit</a>
-                    <%}%>
-                    </td>
+                    <td><%=review.comments%></td>
                     <td><%= review.rating ? review.rating + '/5' : 'N/A' %></td>
-                    <td><%=review.createdAt.toLocaleDateString()%></td>
+                    <td><%=review.createdAt.toLocaleDateString()%></td>             
+                        <% if (review.reviewer === currentUser) {%>
+                    <th><a href="/review/edit/<%=review._id%>">Edit</a></th>
+                        <%} else {%>
+                    <th><a>-</a></th>
+                        <% } %>
                 </tr>
             <%})%>
             </table>

@@ -61,9 +61,24 @@ const leaderboardEntries = scores.map((score, index) => ({
  
 // Sample game data
 const games = [
-    { name: 'Space Invaders' },
-    { name: 'Pac-Man' },
-    { name: 'Tetris' }
+    {
+        name: 'Space Invaders',
+        description: 'A classic arcade game where you defend Earth from alien invaders.',
+        developer: 'Taito',
+        releaseYear: 1978
+    },
+    {
+        name: 'Pac-Man',
+        description: 'A maze-chase game where you control Pac-Man to eat pellets and avoid ghosts.',
+        developer: 'Namco',
+        releaseYear: 1980
+    },
+    {
+        name: 'Tetris',
+        description: 'A tile-matching puzzle game where players complete lines by filling them with falling blocks.',
+        developer: 'Alexey Pajitnov',
+        releaseYear: 1984
+    }
 ];
  
 // Sample review data

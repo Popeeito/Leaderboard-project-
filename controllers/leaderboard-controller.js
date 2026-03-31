@@ -6,7 +6,22 @@ const { getCurrentUser } = require('./auth-controller');
 // GET - Show leaderboard (top 10 entries sorted by highest)
 async function showLeaderboard(req, res) {
     try {
-        const scores = await LeaderboardEntry.find().sort({ score: -1 }).limit(10).lean();
+        const recent = req.query.recent?.trim() || 'allTime';
+        const query = {};
+
+        if (recent === 'thisMonth') {
+            const now = new Date();
+            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+            const startOfNextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+            query.playedAt = { $gte: startOfMonth, $lt: startOfNextMonth };
+        } else if (recent === 'today') {
+            const now = new Date();
+            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const startOfTomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+            query.playedAt = { $gte: startOfToday, $lt: startOfTomorrow };
+        }
+
+        const scores = await LeaderboardEntry.find(query).sort({ score: -1 }).limit(10).lean();
         const games = await Game.find().lean();
         const gameIdsByName = {};
 
@@ -23,16 +38,16 @@ async function showLeaderboard(req, res) {
         res.render('leaderboard', {
             scores: scoresWithGameIds,
             user: user,
-            recent: req.query.recent || 'allTime',
-            error: null
+            error: null,
+            recent: recent
         });
     } catch (error) {
         const user = getCurrentUser(req);
-        return res.render("leaderboard", {
+        return res.render('leaderboard', {
             scores: [],
             user,
-            recent: req.query.recent || "allTime",
-            error: "Failed to load leaderboard: " + error.message
+            recent: req.query.recent || 'allTime',
+            error: 'Failed to load leaderboard: ' + error.message
         });
     }
 }

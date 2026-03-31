@@ -79,7 +79,7 @@ async function editReview(req, res) {
     try {
         await PlayerReview.updateOne(
             { _id: reviewId },
-            { comments: newComments, rating: newRating }
+            { comments: newComments, rating: newRating, updatedAt: Date.now() }
         );
         const review = await PlayerReview.findOne({ _id: reviewId });
         res.redirect(`/view-account/${review.reviewee}`);
