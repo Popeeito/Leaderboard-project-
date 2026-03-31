@@ -13,7 +13,7 @@
     <% if (scoreEntry) { %>
         <form action="/scores/edit/<%= scoreEntry._id %>" method="post">
             <label for="playerName">Player Name:</label><br>
-            <% if (players.length > 0) { %>
+            <% if (user.role === 'admin') { %>
                 <select id="playerName" name="playerName" required>
                     <option value="">--Select a Player--</option>
                     <% players.forEach(player => { %>
@@ -21,7 +21,8 @@
                     <% }) %>
                 </select>
             <% } else { %>
-                <input type="text" id="playerName" name="playerName" value="<%= scoreEntry.playerName %>" required>
+                <input type="hidden" name="playerName" value="<%= scoreEntry.playerName %>">
+                <p><%= scoreEntry.playerName %></p>
             <% } %>
             <br><br>
 
