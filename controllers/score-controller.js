@@ -131,12 +131,16 @@ async function deleteScore(req, res) {
         // find the score first
         const scoreEntry = await Score.findOne({ _id: req.params.id });
 
+        if (!scoreEntry) {
+            return res.redirect('/scores');
+        }
+
         // then check ownership
         if (scoreEntry.playerName !== req.session.user.username && req.session.user.role !== 'admin') {
             return res.redirect('/scores');
         }
 
-        await Score.deleteOne({ _id: req.params.id });
+        await scoreEntry.deleteOne();
         res.redirect('/scores');
     } catch (error) {
         res.redirect('/scores');
