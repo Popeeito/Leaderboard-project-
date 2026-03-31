@@ -1,15 +1,17 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 const { connectToDatabase, formatDatabaseError } = require('../utils/database');
- 
+
 const Player = require('../models/player-model');
 const Score = require('../models/score-model');
 const Game = require('../models/game-model');
 const LeaderboardEntry = require('../models/leaderboard-entry-model');
-const PlayerReview = require('../models/player-review-model')
+const PlayerReview = require('../models/player-review-model');
 const Announcement = require('../models/announcement-model');
- 
-// Sample player data with plaintext passwords
+const GameComment = require('../models/game-comment-model');
+
+// Sample data as provided in your original seed.js file
+
 const players = [
     { username: 'admin', email: 'admin@game.com', password: 'admin123', role: 'admin' },
     { username: 'alice', email: 'alice@game.com', password: 'alice123', role: 'player' },
@@ -17,8 +19,7 @@ const players = [
     { username: 'charlie', email: 'charlie@game.com', password: 'charlie1', role: 'player' },
     { username: 'diana', email: 'diana@game.com', password: 'diana123', role: 'player' }
 ];
- 
-// Sample score data
+
 const scores = [
     { playerName: 'alice', gameName: 'Space Invaders', score: 9500, difficulty: 'hard', playedAt: new Date('2026-01-12T10:00:00Z') },
     { playerName: 'bob', gameName: 'Space Invaders', score: 8200, difficulty: 'medium', playedAt: new Date('2026-01-18T14:00:00Z') },
@@ -33,8 +34,7 @@ const scores = [
     { playerName: 'charlie', gameName: 'Tetris', score: 7200, difficulty: 'easy', playedAt: new Date('2026-03-28T15:45:00Z') },
     { playerName: 'diana', gameName: 'Space Invaders', score: 11500, difficulty: 'hard', playedAt: new Date('2026-03-28T19:00:00Z') }
 ];
- 
-// Sample leaderboard entry data
+
 const leaderboardDates = [
     // All Time (Jan–Feb, clearly in the past)
     '2026-01-12T10:00:00Z',
@@ -58,8 +58,7 @@ const leaderboardEntries = scores.map((score, index) => ({
     playedAt: new Date(leaderboardDates[index]),
     createdAt: new Date(leaderboardDates[index])
 }));
- 
-// Sample game data
+
 const games = [
     {
         name: 'Space Invaders',
@@ -80,53 +79,25 @@ const games = [
         releaseYear: 1984
     }
 ];
- 
-// Sample review data
-const playerReviews = [
+
+const gameComments = [
     {
-        reviewer: "alice",
-        reviewee: "bob",
-        rating: 5,
-        comments: "Great team player, always communicates well and supports teammates."
+        gameName: 'Space Invaders',
+        author: 'Alice',
+        comments: 'Space Invaders was so ahead of its time, simple but challenging!'
     },
     {
-        reviewer: "bob",
-        reviewee: "charlie",
-        rating: 3,
-        comments: "Very skilled but needs to work on positioning during defense."
+        gameName: 'Pac-Man',
+        author: 'Bob',
+        comments: 'Pac-Man is one of the most iconic games ever! Classic fun.'
     },
     {
-        reviewer: "charlie",
-        reviewee: "diana",
-        rating: 5,
-        comments: "Excellent leader on the field, keeps the team motivated."
-    },
-    {
-        reviewer: "diana",
-        reviewee: "alice",
-        rating: 4,
-        comments: "Consistently performs well under pressure, a real asset to the team."
-    },
-    {
-        reviewer: "alice",
-        reviewee: "charlie",
-        rating: 3,
-        comments: "Good stamina and speed, but could improve passing accuracy."
-    },
-    {
-        reviewer: "bob",
-        reviewee: "diana",
-        rating: 4,
-        comments: "Very creative plays, but sometimes takes unnecessary risks."
-    },
-    {
-        reviewer: "charlie",
-        reviewee: "alice",
-        rating: 5,
-        comments: "Always punctual and well-prepared, sets a great example for the team."
+        gameName: 'Tetris',
+        author: 'Charlie',
+        comments: 'Tetris is the ultimate puzzle game. Endless hours of fun!'
     }
 ];
- 
+
 const announcements = [
     // ─────────────── UPDATES ───────────────
     {
@@ -230,13 +201,58 @@ const announcements = [
         createdAt: new Date("2025-04-10T09:00:00Z")
     }
 ];
- 
+
+const playerReviews = [
+    {
+        reviewer: "alice",
+        reviewee: "bob",
+        rating: 5,
+        comments: "Great team player, always communicates well and supports teammates."
+    },
+    {
+        reviewer: "bob",
+        reviewee: "charlie",
+        rating: 3,
+        comments: "Very skilled but needs to work on positioning during defense."
+    },
+    {
+        reviewer: "charlie",
+        reviewee: "diana",
+        rating: 5,
+        comments: "Excellent leader on the field, keeps the team motivated."
+    },
+    {
+        reviewer: "diana",
+        reviewee: "alice",
+        rating: 4,
+        comments: "Consistently performs well under pressure, a real asset to the team."
+    },
+    {
+        reviewer: "alice",
+        reviewee: "charlie",
+        rating: 3,
+        comments: "Good stamina and speed, but could improve passing accuracy."
+    },
+    {
+        reviewer: "bob",
+        reviewee: "diana",
+        rating: 4,
+        comments: "Very creative plays, but sometimes takes unnecessary risks."
+    },
+    {
+        reviewer: "charlie",
+        reviewee: "alice",
+        rating: 5,
+        comments: "Always punctual and well-prepared, sets a great example for the team."
+    }
+];
+
 // Async function to seed the database
 async function seedDB() {
     try {
         await connectToDatabase();
         console.log("MongoDB connected successfully");
- 
+
         // Clear existing data
         await Player.deleteMany({});
         await Score.deleteMany({});
@@ -244,39 +260,54 @@ async function seedDB() {
         await LeaderboardEntry.deleteMany({});
         await PlayerReview.deleteMany({});
         await Announcement.deleteMany({});
+        await GameComment.deleteMany({});
         console.log("Existing data cleared");
- 
+
         // Hash passwords for each player
         const hashedPlayers = await Promise.all(players.map(async (player) => {
-            // Hash the password before saving
             const hashedPassword = await bcrypt.hash(player.password, 10);  // 10 is the salt rounds
             return { ...player, password: hashedPassword };  // Replace the plain password with the hashed one
         }));
- 
+
         // Insert sample players with hashed passwords
         await Player.insertMany(hashedPlayers);
         console.log("Sample players inserted");
- 
-        // Insert sample games
-        await Game.insertMany(games);
+
+        // Insert sample games and retrieve the inserted games with _id
+        const insertedGames = await Game.insertMany(games);
         console.log("Sample games inserted");
- 
+
         // Insert sample scores
         await Score.insertMany(scores);
         console.log("Sample scores inserted");
- 
+
         // Insert sample leaderboard entries
         await LeaderboardEntry.insertMany(leaderboardEntries);
         console.log("Sample leaderboard entries inserted");
- 
+
         // Insert sample reviews
         await PlayerReview.insertMany(playerReviews);
         console.log("Sample reviews inserted");
- 
+
         // Insert Announcements
         await Announcement.insertMany(announcements);
-        console.log("Sample announcemnets inserted");
-        
+        console.log("Sample announcements inserted");
+
+        // Insert Game Comments, associating each with the correct gameId
+        const gameCommentsWithIds = gameComments.map(comment => {
+            // Find the corresponding game inserted and use its _id as gameId
+            const game = insertedGames.find(game => game.name === comment.gameName);
+            return {
+                gameId: game._id,  // Use the gameId (ObjectId) from the inserted game
+                gameName: comment.gameName,
+                author: comment.author,
+                comments: comment.comments
+            };
+        });
+
+        await GameComment.insertMany(gameCommentsWithIds);
+        console.log("Sample game comments inserted");
+
         console.log("Database seeded successfully!");
         process.exit(0);
     } catch (error) {
@@ -284,5 +315,5 @@ async function seedDB() {
         process.exit(1);
     }
 }
- 
+
 seedDB();
