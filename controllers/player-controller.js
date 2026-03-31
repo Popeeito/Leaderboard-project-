@@ -126,27 +126,6 @@ async function deletePlayer(req, res) {
     }
 }
 
-// get - show public account
-async function showPublicAccount(req, res) {
-    try {
-        const player = await Player.findOne({ username: req.params.username }); 
-
-        if (!player) {
-            return res.redirect('/leaderboard');
-        }
-
-        await Player.updateOne(
-            { username: player.username },
-            { views: player.views + 1 } 
-        );
-
-        const reviews = await getReviewee(player.username);
-        const averageRating = await getAverageRating(player.username);
-        res.render('public-account', { player, reviews: reviews || [], averageRating, error: null });
-    } catch (error) {
-        res.render('public-account', { player: null, reviews: [], averageRating: null, error: 'Failed to load account: ' + error.message });
-    }
-}
 
 
 module.exports = {
@@ -156,5 +135,4 @@ module.exports = {
     showEditPlayerForm,
     updatePlayer,
     deletePlayer,
-    showPublicAccount
 };

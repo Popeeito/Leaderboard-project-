@@ -21,7 +21,4 @@ router.post('/players/edit/:id', isAuthenticated, isAdmin, playerController.upda
 // POST - Delete a player (admin only)
 router.post('/players/delete/:id', isAuthenticated, isAdmin, playerController.deletePlayer);
 
-// GET - Show Public Account
-router.get('/public-account/:username', playerController.showPublicAccount)
-
 module.exports = router;
