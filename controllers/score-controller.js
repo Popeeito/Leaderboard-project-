@@ -17,9 +17,9 @@ async function showAddScoreForm(req, res) {
     try {
         const players = await Player.find();
         const games = await Game.find();
-        res.render('add-score', { players: players, games: games, error: null });
+        res.render('add-score', { players: players, games: games, user: req.session.user, error: null });
     } catch (error) {
-        res.render('add-score', { players: [], games: [], error: 'Failed to load players and games: ' + error.message });
+        res.render('add-score', { players: [], games: [], user:req.session.user , error: 'Failed to load players and games: ' + error.message });
     }
 }
 
@@ -32,7 +32,7 @@ async function createScore(req, res) {
         if (!playerName || !gameName || score === undefined || score === '' || !playedAt) {
             const players = await Player.find();
             const games = await Game.find();
-            return res.render('add-score', { players: players, games: games, error: 'Player name, game name, score, and played date are required.' });
+            return res.render('add-score', { players: players, games: games, user: req.session.user, error: 'Player name, game name, score, and played date are required.' });
         }
 
         // Validation: check score is a number and not negative
@@ -40,7 +40,7 @@ async function createScore(req, res) {
         if (isNaN(scoreNum) || scoreNum < 0) {
             const players = await Player.find();
             const games = await Game.find();
-            return res.render('add-score', { players: players, games: games, error: 'Score must be a non-negative number.' });
+            return res.render('add-score', { players: players, games: games, user: req.session.user, error: 'Score must be a non-negative number.' });
         }
 
         // Validation: check difficulty is valid
@@ -48,7 +48,7 @@ async function createScore(req, res) {
         if (difficulty && !validDifficulties.includes(difficulty)) {
             const players = await Player.find();
             const games = await Game.find();
-            return res.render('add-score', { players: players, games: games, error: 'Difficulty must be easy, medium, or hard.' });
+            return res.render('add-score', { players: players, games: games, user: req.session.user, error: 'Difficulty must be easy, medium, or hard.' });
         }
 
         // Create the score in the database
@@ -64,7 +64,7 @@ async function createScore(req, res) {
     } catch (error) {
         const players = await Player.find();
         const games = await Game.find();
-        res.render('add-score', { players: players, games: games, error: 'Failed to add score: ' + error.message });
+        res.render('add-score', { players: players, games: games, user: req.session.user, error: 'Failed to add score: ' + error.message });
     }
 }
 
