@@ -44,6 +44,7 @@ server.use(authRoutes);
 server.use(leaderboardRoutes);
 server.use(reviewRoutes);
 server.use(gameCommentRoutes);
+server.use(announcementRoutes);
 
 // Route for the home page (index.html)
 server.get('/index.html', (req, res) => {

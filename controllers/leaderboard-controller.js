@@ -20,7 +20,12 @@ async function showLeaderboard(req, res) {
         }));
 
         const user = getCurrentUser(req);
-        res.render('leaderboard', { scores: scoresWithGameIds, user: user, error: null });
+        res.render('leaderboard', {
+            scores: scoresWithGameIds,
+            user: user,
+            recent: req.query.recent || 'allTime',
+            error: null
+        });
     } catch (error) {
         const user = getCurrentUser(req);
         return res.render("leaderboard", {
