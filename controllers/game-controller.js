@@ -86,9 +86,18 @@ async function updateGame(req, res) {
 // POST - Delete a game
 async function deleteGame(req, res) {
     try {
-        await Game.deleteOne({ _id: req.params.id });
+        // 1. Find the specific document first
+        const game = await Game.findById(req.params.id);
+        
+        // 2. If the game exists, call deleteOne() on the document itself.
+        // THIS is what triggers your gameSchema.post('deleteOne') hook!
+        if (game) {
+            await game.deleteOne();
+        }
+
         res.redirect('/games');
     } catch (error) {
+        console.error("Error deleting game:", error);
         res.redirect('/games');
     }
 }

@@ -61,15 +61,30 @@ gameSchema.post('updateOne', async function() {
 
 gameSchema.post('deleteOne', { document: true, query: false }, async function() {
     try {
-        await LeaderboardEntry.deleteMany({ gameName: this.name }); 
+        // Update Leaderboard entries: change name AND remove the gameId
+        await LeaderboardEntry.updateMany(
+            { gameName: this.name },
+            { 
+                $set : { gameName: "Deleted Game" },
+                $unset: { gameId: 1 } // Removes the field so EJS renders plain text
+            }
+        ); 
         
-        await Score.deleteMany({gameName: this.name});
+        // Do the same for general Scores
+        await Score.updateMany(
+            { gameName: this.name },
+            { 
+                $set : { gameName: "Deleted Game" },
+                $unset: { gameId: 1 } 
+            }
+        );
 
-        await GameComment.deleteMany({gameName: this.name});
+        // Delete comments associated with the game
+        await GameComment.deleteMany({ gameName: this.name });
 
-        console.log(`Deleted all game data: ${this.name}`);
+        console.log(`Successfully cleaned up related data for deleted game: ${this.name}`);
     } catch (error) {
-        console.error('Error cleaning up game data:', error);
+        console.error(`Error cleaning up game data for ${this.name}:`, error);
     }
 });
 
