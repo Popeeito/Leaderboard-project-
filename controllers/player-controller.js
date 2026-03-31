@@ -1,4 +1,5 @@
 const Player = require('../models/player-model');
+const bcrypt =require('bcrypt');
 const { getAverageRating, getReviewee } = require('./review-controller');
 
 // get - show all players from database
@@ -40,12 +41,14 @@ async function createPlayer(req, res) {
         if (!email.includes('@')) {
             return res.render('add-player', { error: 'Please enter a valid email address.' });
         }
-
+        // hash password before save
+        const encryptedPassword = await bcrypt.hash(password,10);
         // create the player in the database
+
         await Player.create({
             username: username,
             email: email,
-            password: password,
+            password: encryptedPassword,
             role: 'player'
         });
 

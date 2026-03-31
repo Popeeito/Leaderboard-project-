@@ -50,7 +50,7 @@
                         <td><%= comment.comments %></td>
                         <td><%= comment.createdAt.toLocaleDateString() %></td>
                         <td>
-                            <% if (comment.author === currentUser) { %>
+                            <% if (comment.author === currentUser || currentRole === 'admin') { %>
                                 <a href="/games/comments/edit/<%= comment._id %>">Edit</a>
                                 |
                                 <form action="/games/comments/delete/<%= comment._id %>" method="POST" style="display:inline;">

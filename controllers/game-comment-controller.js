@@ -1,6 +1,10 @@
 const Game = require('../models/game-model');
 const GameComment = require('../models/game-comment-model');
 
+function canManageComment(req, comment) {
+    return comment.author === req.session.user.username || req.session.user.role === 'admin';
+}
+
 async function showGameComments(req, res) {
     try {
         const game = await Game.findOne({ _id: req.params.id });
@@ -86,8 +90,8 @@ async function showEditGameCommentForm(req, res) {
             return res.redirect('/leaderboard');
         }
 
-        if (comment.author !== req.session.user.username) {
-            return res.redirect(`/games/${comment.gameId}/comments?error=You can only edit your own comments.`);
+        if (!canManageComment(req, comment)) {
+            return res.redirect(`/games/${comment.gameId}/comments?error=You can only edit your own comments unless you are an admin.`);
         }
 
         res.render('edit-game-comment', { comment: comment, error: null });
@@ -106,8 +110,8 @@ async function updateGameComment(req, res) {
             return res.redirect('/leaderboard');
         }
 
-        if (comment.author !== req.session.user.username) {
-            return res.redirect(`/games/${comment.gameId}/comments?error=You can only edit your own comments.`);
+        if (!canManageComment(req, comment)) {
+            return res.redirect(`/games/${comment.gameId}/comments?error=You can only edit your own comments unless you are an admin.`);
         }
 
         const newComments = req.body.comments ? req.body.comments.trim() : '';
@@ -139,8 +143,8 @@ async function deleteGameComment(req, res) {
             return res.redirect('/leaderboard');
         }
 
-        if (comment.author !== req.session.user.username) {
-            return res.redirect(`/games/${comment.gameId}/comments?error=You can only delete your own comments.`);
+        if (!canManageComment(req, comment)) {
+            return res.redirect(`/games/${comment.gameId}/comments?error=You can only delete your own comments unless you are an admin.`);
         }
 
         await GameComment.deleteOne({ _id: req.params.commentId });
