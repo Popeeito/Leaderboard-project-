@@ -52,8 +52,26 @@ async function createReview(req, res) {
 
 async function deleteReview(req, res) {
     try {
+        const review = await PlayerReview.findOne({ _id: req.params.id });
+
+        if (!review) {
+            return res.redirect('/account');
+        }
+
+        const isReviewee = review.reviewee === req.session.user.username;
+        const isAdmin = req.session.user.role === 'admin';
+
+        if (!isReviewee && !isAdmin) {
+            return res.redirect(`/account`); 
+        }
+        
         await PlayerReview.deleteOne({_id: req.params.id})
+
+        if (req.session.user.username !== review.reviewer) {
+            return res.redirect(`/view-account/${review.reviewee}`)
+        } else {
         res.redirect('/account')
+        }
     } catch (error) {
         console.error('Unable to delete review: '+ error)
         res.redirect('/account')
@@ -72,16 +90,30 @@ async function showEditReviewForm(req, res) {
 }
 
 async function editReview(req, res) {
-    const reviewId = req.params.id
+    const reviewId = req.params.id;
     const newComments = req.body.comments;
     const newRating = Number(req.body.rating);
 
     try {
+        // Fetch the review first to check ownership
+        const review = await PlayerReview.findOne({ _id: reviewId });
+
+        if (!review) {
+            return res.redirect(`/view-account/${review.reviewee}`);
+        }
+
+        const isReviewer = review.reviewer === req.session.user.username;
+        const isAdmin = req.session.user.role === 'admin';
+
+        if (!isReviewer && !isAdmin) {
+            return res.redirect(`/view-account/${review.reviewee}`); 
+        }
+
         await PlayerReview.updateOne(
             { _id: reviewId },
             { comments: newComments, rating: newRating, updatedAt: Date.now() }
         );
-        const review = await PlayerReview.findOne({ _id: reviewId });
+
         res.redirect(`/view-account/${review.reviewee}`);
     } catch (error) {
         console.error("Unable to edit review: " + error);
