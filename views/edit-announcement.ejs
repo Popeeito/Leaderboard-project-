@@ -8,24 +8,29 @@
         <p><%= error %></p>   
     <% } %>
 
-    <form action="/announcements/edit/<%= announcement._id %>" method="POST">   
+    <form action="/announcements/edit" method="POST">
+        <input type="hidden" name="id" value="<%= announcement._id %>">   
         <label>Title:</label>
-        <input type="text" name="title" value="<%= announcement.title %>" required><br>   
+        <input type="text" name="title" value="<%= announcement.title %>" required><br><br>
 
-        <label>Content:</label>
-        <textarea name="content" required><%= announcement.content %></textarea><br>   
+        <label>Content:</label><br>
+        <textarea rows="10" cols="50" name="content" required><%= announcement.content %></textarea><br>   
         <label>Category:</label>
         <select name="category">
             <option value="update" <%= announcement.category === 'update' ? 'selected' : '' %>>Update</option>
             <option value="event" <%= announcement.category === 'event' ? 'selected' : '' %>>Event</option>
             <option value="maintenance" <%= announcement.category === 'maintenance' ? 'selected' : '' %>>Maintenance</option>
-        </select><br>
+        </select><br><br>
+
 
         <label>Pin this announcement:</label>
-        <input type="checkbox" name="isPinned" <%= announcement.isPinned ? 'checked' : '' %>><br>   
+        <input type="checkbox" name="isPinned" <%= announcement.isPinned ? 'checked' : '' %>><br><br>
+  
 
-        <button type="submit">Update</button>
+        <button type="submit">Update</button><br>
+
     </form>
+<br>
 
     <a href="/announcements">Back</a>
 </body>

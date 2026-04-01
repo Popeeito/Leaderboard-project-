@@ -21,7 +21,7 @@
     <% for (let i = 0; i < announcements.length; i++) { %>
         <div>
             <% if (announcements[i].isPinned) { %>
-                <span> PINNED</span><br>
+                <strong> PINNED</strong><br>
             <% } %>
 
             <h2><%= announcements[i].title %></h2>
@@ -41,18 +41,20 @@
                     <td><%= announcements[i].createdAt.toDateString() %></td>
                 </tr>
             </table>
-
+            <!-- only admin will have the edit and delete function -->
             <% if (user && user.role === 'admin') { %>
-                <a href="/announcements/edit/<%= announcements[i]._id %>">[Edit]</a>
+                <a href="/announcements/edit?id=<%= announcements[i]._id %>">[Edit]</a>
+                <!-- creates a link to the edit announcement page  -->
                 <br><br>
-                <form action="/announcements/delete/<%= announcements[i]._id %>" method="POST" >
-                    <button type="submit">Delete</button>
+                <form action="/announcements/delete" method="POST">
+                <input type="hidden" name="id" value="<%= announcements[i]._id %>">
+                <button type="submit">Delete</button>
                 </form>
             <% } %>
         </div>
         <hr>
     <% } %>
 
-    <a href="/leaderboard">← Back to Leaderboard</a>
+    <a href="/leaderboard">Back to Leaderboard</a>
 </body>
 </html>
