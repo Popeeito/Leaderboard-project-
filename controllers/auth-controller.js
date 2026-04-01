@@ -1,141 +1,31 @@
 const Player = require('../models/player-model');
+const PlayerReview = require('../models/player-review-model');
 const bcrypt = require('bcrypt');
-const Score = require('../models/score-model');
 const { getReviewee, getAverageRating } = require('./review-controller');
 
-function buildLoginViewModel(overrides = {}) {
-    return {
-        error: null,
-        formData: {
-            username: ''
-        },
-        ...overrides
-    };
-}
-
-function buildRegisterViewModel(overrides = {}) {
-    return {
-        error: null,
-        formData: {
-            username: '',
-            email: ''
-        },
-        ...overrides
-    };
-}
-
-function buildEditAccountViewModel(player, overrides = {}) {
-    return {
-        player,
-        error: null,
-        formData: {
-            username: player?.username || '',
-            email: player?.email || '',
-            password: '',
-            confirmPassword: ''
-        },
-        ...overrides
-    };
-}
-
-async function renderAccountPage(res, sessionUser, overrides = {}) {
-    const player = await Player.findOne({ _id: sessionUser.id });
-
-    if (!player) {
-        return res.render('account', {
-            player: null,
-            reviews: [],
-            averageRating: null,
-            currentUserId: String(sessionUser.id),
-            currentUser: sessionUser.username,
-            currentRole: sessionUser.role,
-            error: overrides.error || 'Account not found.'
-        });
-    }
-
-    const reviews = await getReviewee(player);
-    const averageRating = await getAverageRating(player);
-
-    return res.render('account', {
-        player,
-        reviews,
-        averageRating,
-        currentUserId: String(sessionUser.id),
-        currentUser: sessionUser.username,
-        currentRole: sessionUser.role,
-        error: null,
-        ...overrides
-    });
-}
-
-async function renderViewAccountPage(res, sessionUser, playerName, overrides = {}) {
-    const player = await Player.findOne({ username: playerName });
-
-    if (!player) {
-        return res.render('view-account', {
-            player: null,
-            reviews: [],
-            averageRating: null,
-            currentUserId: String(sessionUser.id),
-            currentUser: sessionUser.username,
-            currentRole: sessionUser.role,
-            reviewError: null,
-            reviewFormData: {
-                rating: '',
-                comments: ''
-            },
-            error: overrides.error || 'Failed to find account.',
-            ...overrides
-        });
-    }
-
-    const reviews = await getReviewee(player);
-    const averageRating = await getAverageRating(player);
-
-    return res.render('view-account', {
-        player,
-        reviews,
-        averageRating,
-        currentUserId: String(sessionUser.id),
-        currentUser: sessionUser.username,
-        currentRole: sessionUser.role,
-        reviewError: null,
-        reviewFormData: {
-            rating: '',
-            comments: ''
-        },
-        error: null,
-        ...overrides
-    });
-}
+// Simple in-memory session store (for demonstration purposes)
+// In a real application, you would use express-session or similar
 
 // GET - Show login form
 function showLoginForm(req, res) {
-    res.render('login', buildLoginViewModel());
+    res.render('login', { error: null });
 }
 
 // POST - Handle login
 async function login(req, res) {
     try {
         const { username, password } = req.body;
-        const formData = { username: username || '' };
 
         // Validation: check all fields are provided
         if (!username || !password) {
-            return res.render('login', buildLoginViewModel({
-                error: 'Username and password are required.',
-                formData
-            }));
+            return res.render('login', { error: 'Username and password are required.' });
         }
 
         // Find the player by username
         const player = await Player.findOne({ username: username });
 
         if (!player) {
-            return res.render('login', buildLoginViewModel({
-                error: 'Invalid username or password.',
-                formData
-            }));
+            return res.render('login', { error: 'Invalid username or password.' });
         }
 
         // Check password (plain text comparison for simplicity as taught in class)
@@ -143,10 +33,7 @@ async function login(req, res) {
         const match = await bcrypt.compare(password, player.password)
 
         if (!match) {
-            return res.render('login', buildLoginViewModel({
-                error: 'Invalid username or password.',
-                formData
-            }));
+            return res.render('login', { error: 'Invalid username or password.' });
         }
 
         // Set current user
@@ -158,12 +45,7 @@ async function login(req, res) {
 
         res.redirect('/leaderboard');
     } catch (error) {
-        res.render('login', buildLoginViewModel({
-            error: 'Login failed: ' + error.message,
-            formData: {
-                username: req.body.username || ''
-            }
-        }));
+        res.render('login', { error: 'Login failed: ' + error.message });
     }
 }
 
@@ -175,56 +57,37 @@ function logout(req, res) {
 
 // GET - Show register form
 function showRegisterForm(req, res) {
-    res.render('register', buildRegisterViewModel());
+    res.render('register', { error: null });
 }
 
 // POST - Handle registration
 async function register(req, res) {
     try {
         const { username, email, password, confirmPassword } = req.body;
-        const formData = {
-            username: username || '',
-            email: email || ''
-        };
 
         // Validation: check all fields
         if (!username || !email || !password || !confirmPassword) {
-            return res.render('register', buildRegisterViewModel({
-                error: 'All fields are required.',
-                formData
-            }));
+            return res.render('register', { error: 'All fields are required.' });
         }
 
         // Validation: check password match
         if (password !== confirmPassword) {
-            return res.render('register', buildRegisterViewModel({
-                error: 'Passwords do not match.',
-                formData
-            }));
+            return res.render('register', { error: 'Passwords do not match.' });
         }
 
         // Validation: check password length
         if (password.length < 6) {
-            return res.render('register', buildRegisterViewModel({
-                error: 'Password must be at least 6 characters.',
-                formData
-            }));
+            return res.render('register', { error: 'Password must be at least 6 characters.' });
         }
 
         // Validation: check username length
         if (username.length < 3 || username.length > 20) {
-            return res.render('register', buildRegisterViewModel({
-                error: 'Username must be between 3 and 20 characters.',
-                formData
-            }));
+            return res.render('register', { error: 'Username must be between 3 and 20 characters.' });
         }
 
         // Validation: check email format
         if (!email.includes('@')) {
-            return res.render('register', buildRegisterViewModel({
-                error: 'Please enter a valid email address.',
-                formData
-            }));
+            return res.render('register', { error: 'Please enter a valid email address.' });
         }
         const encryptedPassword = await bcrypt.hash(password,10)
         // Create the player
@@ -238,21 +101,9 @@ async function register(req, res) {
         res.redirect('/login');
     } catch (error) {
         if (error.code === 11000) {
-            return res.render('register', buildRegisterViewModel({
-                error: 'Username or email already exists.',
-                formData: {
-                    username: req.body.username || '',
-                    email: req.body.email || ''
-                }
-            }));
+            return res.render('register', { error: 'Username or email already exists.' });
         }
-        res.render('register', buildRegisterViewModel({
-            error: 'Registration failed: ' + error.message,
-            formData: {
-                username: req.body.username || '',
-                email: req.body.email || ''
-            }
-        }));
+        res.render('register', { error: 'Registration failed: ' + error.message });
     }
 }
 
@@ -263,12 +114,11 @@ async function showAccount(req, res) {
         if (!player) {
             return req.session.destroy(() => res.redirect('/login'));
         }
-
-        return renderAccountPage(res, req.session.user);
+        const reviews = await getReviewee(req.session.user.username);
+        const averageRating = await getAverageRating(req.session.user.username);
+        res.render('account', { player, reviews: reviews.reverse() || [], averageRating, error: null });
     } catch (error) {
-        return renderAccountPage(res, req.session.user, {
-            error: 'Failed to load account: ' + error.message
-        });
+        res.render('account', { player: null, reviews: [], averageRating: null, error: 'Failed to load account: ' + error.message });
     }
 }
 
@@ -283,18 +133,9 @@ async function showEditAccountForm(req, res) {
     });
         }
 
-        res.render('edit-account', buildEditAccountViewModel(player));
+        res.render('edit-account', { player: player, error: null });
     } catch (error) {
-        res.render('edit-account', {
-            player: null,
-            error: 'Failed to load account: ' + error.message,
-            formData: {
-                username: '',
-                email: '',
-                password: '',
-                confirmPassword: ''
-            }
-        });
+        res.render('edit-account', { player: null, error: 'Failed to load account: ' + error.message });
     }
 }
 
@@ -303,12 +144,6 @@ async function updateAccount(req, res) {
     try {
         const { username, email, password, confirmPassword } = req.body;
         const player = await Player.findOne({ _id: req.session.user.id });
-        const formData = {
-            username: username || '',
-            email: email || '',
-            password: password || '',
-            confirmPassword: confirmPassword || ''
-        };
 
         if (!player) {
             return req.session.destroy(() => {
@@ -316,38 +151,23 @@ async function updateAccount(req, res) {
         }
 
         if (!username || !email || !password || !confirmPassword) {
-            return res.render('edit-account', buildEditAccountViewModel(player, {
-                error: 'All fields are required.',
-                formData
-            }));
+            return res.render('edit-account', { player: player, error: 'All fields are required.' });
         }
 
         if (password !== confirmPassword) {
-            return res.render('edit-account', buildEditAccountViewModel(player, {
-                error: 'Passwords do not match.',
-                formData
-            }));
+            return res.render('edit-account', { player: player, error: 'Passwords do not match.' });
         }
 
         if (password.length < 6) {
-            return res.render('edit-account', buildEditAccountViewModel(player, {
-                error: 'Password must be at least 6 characters.',
-                formData
-            }));
+            return res.render('edit-account', { player: player, error: 'Password must be at least 6 characters.' });
         }
 
         if (username.length < 3 || username.length > 20) {
-            return res.render('edit-account', buildEditAccountViewModel(player, {
-                error: 'Username must be between 3 and 20 characters.',
-                formData
-            }));
+            return res.render('edit-account', { player: player, error: 'Username must be between 3 and 20 characters.' });
         }
 
         if (!email.includes('@')) {
-            return res.render('edit-account', buildEditAccountViewModel(player, {
-                error: 'Please enter a valid email address.',
-                formData
-            }));
+            return res.render('edit-account', { player: player, error: 'Please enter a valid email address.' });
         }
 
         const encryptedPassword = await bcrypt.hash(password,10)
@@ -367,60 +187,28 @@ async function updateAccount(req, res) {
         const player = await Player.findOne({ _id: req.session.user.id });
 
         if (error.code === 11000) {
-            return res.render('edit-account', buildEditAccountViewModel(player, {
-                error: 'Username or email already exists.',
-                formData: {
-                    username: req.body.username || '',
-                    email: req.body.email || '',
-                    password: req.body.password || '',
-                    confirmPassword: req.body.confirmPassword || ''
-                }
-            }));
+            return res.render('edit-account', { player: player, error: 'Username or email already exists.' });
         }
 
-        res.render('edit-account', buildEditAccountViewModel(player, {
-            error: 'Failed to update account: ' + error.message,
-            formData: {
-                username: req.body.username || '',
-                email: req.body.email || '',
-                password: req.body.password || '',
-                confirmPassword: req.body.confirmPassword || ''
-            }
-        }));
+        res.render('edit-account', { player: player, error: 'Failed to update account: ' + error.message });
     }
 }
 
 // POST - Delete current account
 async function deleteAccount(req, res) {
     try {
-        const player = await Player.findOne({ _id: req.session.user.id });
-
-        if (!player) {
-            return req.session.destroy(() => {
-                res.redirect('/login');
-            });
-        }
-
-        const linkedScores = await Score.countDocuments({ playerId: player._id });
-        if (linkedScores > 0) {
-            return renderAccountPage(res, req.session.user, {
-                error: 'Cannot delete your account because score records are still linked to it.'
-            });
-        }
-
-        await player.deleteOne();
+        await Player.deleteOne({ _id: req.session.user.id });
         req.session.destroy(() => {
             res.redirect('/login')
         });
     } catch (error) {
-        return renderAccountPage(res, req.session.user, {
-            error: 'Failed to delete account: ' + error.message
-        });
+        res.redirect('/account');
     }
 }
 // GET - View Other Player Account
 async function viewPlayerAccount(req, res) {
     const playerName = req.params.username;
+    console.log("viewing " + playerName)
     const currentUser = req.session.user.username;
 
     if (playerName === currentUser) return res.redirect('/account');
@@ -428,9 +216,7 @@ async function viewPlayerAccount(req, res) {
     try {
         const player = await Player.findOne({ username: playerName });
         if (!player) {
-            return renderViewAccountPage(res, req.session.user, playerName, {
-                error: 'Failed to find account.',
-            });
+            return res.render('view-account', { player: null, error: 'Failed to find account.', reviews: [], averageRating: null, currentUser });
         }
 
         // Increment view count
@@ -439,11 +225,33 @@ async function viewPlayerAccount(req, res) {
             { views: player.views + 1 }   
         );
 
-        return renderViewAccountPage(res, req.session.user, playerName);
+        const reviews = await getReviewee(playerName);
+        const averageRating = await getAverageRating(playerName);
+        res.render('view-account', { player, reviews: reviews.reverse() || [], averageRating, error: null, currentUser });
     } catch (error) {
-        return renderViewAccountPage(res, req.session.user, playerName, {
-            error: 'Failed to load account: ' + error.message,
-        });
+        res.render('view-account', { player: null, error: 'Failed to load account: ' + error.message, reviews: [], averageRating: null, currentUser });
+    }
+}
+
+// Middleware: check if user is logged in
+function isAuthenticated(req, res, next) {
+    if (req.session.user) {
+        next();
+    } else {
+        res.redirect('/login');
+    }
+}
+
+// Middleware: check if user is admin
+function isAdmin(req, res, next) {
+    if (req.session.user && req.session.user.role === 'admin') {
+        next();
+    } else {
+        res.send(`
+            <h2>Access Denied</h2>
+            <p>You do not have permission to access this page. Admin role is required.</p>
+            <a href="/leaderboard">Back to Leaderboard</a>
+        `);
     }
 }
 
@@ -462,6 +270,8 @@ module.exports = {
     showEditAccountForm,
     updateAccount,
     deleteAccount,
+    isAuthenticated,
+    isAdmin,
     getCurrentUser,
     viewPlayerAccount
 };

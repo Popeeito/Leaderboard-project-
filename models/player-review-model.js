@@ -1,23 +1,13 @@
 const mongoose = require('mongoose');
 
 const playerReviewSchema = new mongoose.Schema({
-    reviewerId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Player',
-        default: null
+    reviewer: {
+        type: String,  
+        required: [true, "A review must have a reviewer."]
     },
-    reviewerName: {
-        type: String,
-        required: true
-    },
-    revieweeId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Player',
-        default: null
-    },
-    revieweeName: {
-        type: String,
-        required: true
+    reviewee: {
+        type: String,  
+        required: [true, "A review must have a reviewee."]
     },
     comments: {
         type: String,  // Optional comments from the reviewer
@@ -39,17 +29,6 @@ const playerReviewSchema = new mongoose.Schema({
         max: [5, "Rating must be at most 5"]
     }
 });
-
-playerReviewSchema.index(
-    { reviewerId: 1, revieweeId: 1 },
-    {
-        unique: true,
-        partialFilterExpression: {
-            reviewerId: { $exists: true, $ne: null },
-            revieweeId: { $exists: true, $ne: null }
-        }
-    }
-);
 
 // Create and export the model
 const PlayerReview = mongoose.model('PlayerReview', playerReviewSchema);

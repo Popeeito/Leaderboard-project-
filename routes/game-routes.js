@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const gameController = require('../controllers/game-controller');
-const { isAuthenticated, isAdmin } = require('../middleware/auth-middleware');
+const { isAuthenticated, isAdmin } = require('../controllers/auth-controller');
 
 // GET - Show all games (admin only)
 router.get('/games', isAuthenticated, isAdmin, gameController.getAllGames);

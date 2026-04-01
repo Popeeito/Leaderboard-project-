@@ -1,20 +1,11 @@
-<!DOCTYPE html>
 <html>
 <head><title>Announcements</title></head>
 <body>
-    <% const currentAnnouncements = announcements || []; %>
 
-    <h1>Announcements</h1>
-
-    <p>
-        <a href="/leaderboard">Leaderboard</a>
-        <% if (user) { %>
-            | <a href="/account">My Account</a>
-        <% } %>
-    </p>
+    <h1> Announcements</h1>
 
     <% if (error) { %>
-        <p style="color: red;"><strong>Error:</strong> <%= error %></p>
+        <p><b>Error:</b> <%= error %></p>
     <% } %>
 
     <% if (user && user.role === 'admin') { %>
@@ -23,38 +14,38 @@
 
     <hr>
 
-    <% if (currentAnnouncements.length === 0) { %>
+    <% if (announcements.length === 0) { %>
         <p>No announcements yet.</p>
     <% } %>
 
-    <% for (let i = 0; i < currentAnnouncements.length; i++) { %>
+    <% for (let i = 0; i < announcements.length; i++) { %>
         <div>
-            <% if (currentAnnouncements[i].isPinned) { %>
+            <% if (announcements[i].isPinned) { %>
                 <span> PINNED</span><br>
             <% } %>
 
-            <h2><%= currentAnnouncements[i].title %></h2>
-            <p><%= currentAnnouncements[i].content %></p>
+            <h2><%= announcements[i].title %></h2>
+            <p><%= announcements[i].content %></p>
 
             <table>
                 <tr>
                     <td><b>Category:</b></td>
-                    <td><%= currentAnnouncements[i].category %></td>
+                    <td><%= announcements[i].category %></td>
                 </tr>
                 <tr>
                     <td><b>Posted by:</b></td>
-                    <td><%= currentAnnouncements[i].displayAuthor || currentAnnouncements[i].authorName || (currentAnnouncements[i].authorId && currentAnnouncements[i].authorId.username) || 'Unknown Admin' %></td>
+                    <td><%= announcements[i].postedBy %></td>
                 </tr>
                 <tr>
                     <td><b>Date:</b></td>
-                    <td><%= currentAnnouncements[i].createdAt.toDateString() %></td>
+                    <td><%= announcements[i].createdAt.toDateString() %></td>
                 </tr>
             </table>
 
             <% if (user && user.role === 'admin') { %>
-                <a href="/announcements/edit/<%= currentAnnouncements[i]._id %>">[Edit]</a>
+                <a href="/announcements/edit/<%= announcements[i]._id %>">[Edit]</a>
                 <br><br>
-                <form action="/announcements/delete/<%= currentAnnouncements[i]._id %>" method="POST" >
+                <form action="/announcements/delete/<%= announcements[i]._id %>" method="POST" >
                     <button type="submit">Delete</button>
                 </form>
             <% } %>
@@ -62,6 +53,6 @@
         <hr>
     <% } %>
 
-    <a href="/leaderboard">Back to Leaderboard</a>
+    <a href="/leaderboard">← Back to Leaderboard</a>
 </body>
 </html>

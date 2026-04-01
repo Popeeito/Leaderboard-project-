@@ -2,7 +2,6 @@
 <html>
 <head><title>Add Announcement</title></head>
 <body>
-    <% const draft = formData || { title: '', content: '', category: 'update', isPinned: false }; %>
     <h1>Add Announcement</h1>
 
     <% if (error) { %>
@@ -11,20 +10,20 @@
 
     <form action="/announcements/add" method="POST">   
         <label>Title:</label>
-        <input type="text" name="title" value="<%= draft.title %>" required><br><br>
+        <input type="text" name="title" required><br><br>
 
         <label>Content:</label><br>
-        <textarea name="content" required rows="5" cols="30"><%= draft.content %></textarea><br><br>  
+        <textarea name="content" required rows="5" cols="30"></textarea><br><br>  
 
         <label>Category:</label>
         <select name="category">   
-            <option value="update" <%= draft.category === 'update' ? 'selected' : '' %>>Update</option>
-            <option value="event" <%= draft.category === 'event' ? 'selected' : '' %>>Event</option>
-            <option value="maintenance" <%= draft.category === 'maintenance' ? 'selected' : '' %>>Maintenance</option>
+            <option value="update">Update</option>
+            <option value="event">Event</option>
+            <option value="maintenance">Maintenance</option>
         </select><br><br>
 
         <label>Pin this announcement:</label>
-        <input type="checkbox" name="isPinned" <%= draft.isPinned ? 'checked' : '' %>><br><br> 
+        <input type="checkbox" name="isPinned"><br><br> 
 
         <button type="submit">Add</button><br>
     </form>

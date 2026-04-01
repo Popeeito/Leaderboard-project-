@@ -1,7 +1,8 @@
-const path = require('path');
 const express = require('express');
 const { connectToDatabase, formatDatabaseError } = require('./utils/database');
 const session = require('express-session');
+const dotenv = require('dotenv');
+dotenv.config({path: './config.env'})
 
 // Import route files
 const playerRoutes = require('./routes/player-routes');
@@ -15,8 +16,6 @@ const announcementRoutes = require('./routes/announcement-routes');
 
 // Create an Express server object
 const server = express();
-const viewsPath = path.join(__dirname, 'views');
-const publicPath = path.join(__dirname, 'public');
 
 // Middleware to parse form data and JSON
 server.use(express.urlencoded({ extended: true }));
@@ -24,7 +23,7 @@ server.use(express.json());
 
 // Set EJS as the template engine
 server.set('view engine', 'ejs');
-server.set('views', viewsPath);
+server.set('views', './views');
 
 // Set up session management
 const secret = process.env.SECRET;
@@ -35,7 +34,7 @@ server.use(session({
 })); 
 
 // Serve static files from the 'public' folder
-server.use(express.static(publicPath));
+server.use(express.static('public'));
 
 // Use route files
 server.use(playerRoutes);
@@ -49,7 +48,7 @@ server.use(announcementRoutes);
 
 // Route for the home page (index.html)
 server.get('/index.html', (req, res) => {
-    res.sendFile(path.join(publicPath, 'index.html'));
+    res.sendFile(__dirname + '/public/index.html');
 });
 
 // async function to connect to DB

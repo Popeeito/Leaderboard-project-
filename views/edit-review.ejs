@@ -4,30 +4,23 @@
     <title>Edit Review</title>
 </head>
 <body>
-    <% const safeFormData = typeof formData !== 'undefined' ? formData : { rating: review ? review.rating : '', comments: review ? review.comments : '' }; %>
-    <% const safeBackLink = typeof backLink !== 'undefined' ? backLink : (review && review.revieweeProfileUsername ? '/view-account/' + review.revieweeProfileUsername : '/account'); %>
-    <% const safeReview = typeof review !== 'undefined' ? review : null; %>
     <h2>Edit Review</h2>
 
-    <% if (error) { %>
-        <p style="color: red;"><%= error %></p>
-    <% } %>
-
-    <% if (safeReview) { %>
-        <p><strong><%= safeReview.reviewerDisplayName %> -> <%= safeReview.revieweeDisplayName %></strong></p>
-        <p>Posted On: <%= safeReview.createdAt.toLocaleDateString() %></p>
-        <form action="/review/edit/<%= safeReview._id %>" method="POST">
+    <% if (review) { %>
+        <p><strong><%=review.reviewer%> -> <%=review.reviewee%></strong></p>
+        <p>Posted On: <%=review.createdAt.toLocaleDateString()%></p>
+        <form action="/review/edit/<%= review._id %>" method="POST">
             <label for="rating">Rating:</label>
             <select name="rating" id="rating" required>
-                <option value="1" <%= Number(safeFormData.rating) === 1 ? 'selected' : '' %>>1 - Poor</option>
-                <option value="2" <%= Number(safeFormData.rating) === 2 ? 'selected' : '' %>>2 - Fair</option>
-                <option value="3" <%= Number(safeFormData.rating) === 3 ? 'selected' : '' %>>3 - Good</option>
-                <option value="4" <%= Number(safeFormData.rating) === 4 ? 'selected' : '' %>>4 - Very Good</option>
-                <option value="5" <%= Number(safeFormData.rating) === 5 ? 'selected' : '' %>>5 - Excellent</option>
+                <option value="1" <%= review.rating === 1 ? 'selected' : '' %>>1 - Poor</option>
+                <option value="2" <%= review.rating === 2 ? 'selected' : '' %>>2 - Fair</option>
+                <option value="3" <%= review.rating === 3 ? 'selected' : '' %>>3 - Good</option>
+                <option value="4" <%= review.rating === 4 ? 'selected' : '' %>>4 - Very Good</option>
+                <option value="5" <%= review.rating === 5 ? 'selected' : '' %>>5 - Excellent</option>
             </select>
             <br>
             <label for="comments">Comments:</label><br>
-            <textarea id="comments" name="comments" rows="4" cols="60"><%= safeFormData.comments %></textarea>
+            <textarea id="comments" name="comments" rows="4" cols="60"><%=review.comments%></textarea>
             <br>
             <button type="submit">Edit Review</button>
         </form>
@@ -35,6 +28,6 @@
         <p>Review not found.</p>
     <% } %>
 
-    <p><a href="<%= safeBackLink %>">Back</a></p>
+    <p><a href="/view-account/<%=review.reviewee%>">Back</a></p>
 </body>
 </html>

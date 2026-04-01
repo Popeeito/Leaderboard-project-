@@ -4,14 +4,9 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"No automated tests are configured. Follow the manual verification checklist in README.md.\"",
-    "seed": "node data/seed.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js",
-    "nodemon": "nodemon server.js",
-    "migrate:all": "npm run migrate:announcement-authors && npm run migrate:game-comment-games && npm run migrate:player-review-players",
-    "migrate:announcement-authors": "node data/migrate-announcement-authors.js",
-    "migrate:game-comment-games": "node data/migrate-game-comment-games.js",
-    "migrate:player-review-players": "node data/migrate-player-review-players.js"
+    "nodemon": "nodemon server.js"
   },
   "keywords": [],
   "author": "",
