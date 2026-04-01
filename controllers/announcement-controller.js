@@ -1,9 +1,9 @@
 const Announcement = require('../models/announcement-model');
 
-// GET - Show all announcements
+// GET - Show all announcements (sort by pinned at the top and latest date created at the top)
 async function getAllAnnouncements(req, res) {
     try {
-        const announcements = await Announcement.find(); 
+        const announcements = await Announcement.find().sort({ isPinned: -1, createdAt: -1 });
         res.render('announcements', { announcements: announcements, user: req.session.user || null, error: null });
     } catch (error) {
         res.render('announcements', { announcements: [],user: req.session.user || null, error: 'Failed to retrieve announcements: ' + error.message });
