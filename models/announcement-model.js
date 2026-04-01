@@ -1,5 +1,3 @@
-// Announcements keep both a live author reference and a snapshot of the
-// username so older posts still display cleanly if an admin account changes.
 const mongoose = require('mongoose');
 
 const announcementSchema = new mongoose.Schema({
@@ -22,8 +20,7 @@ const announcementSchema = new mongoose.Schema({
     },
     category: {
         type: String,
-        // Restrict announcements to the categories supported by the UI.
-        enum: ['update', 'event', 'maintenance'],
+        enum: ['update', 'event', 'maintenance'], //basically it ensures that the input can only be one of the listed values
         default: 'update'
     },
     isPinned: {

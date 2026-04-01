@@ -1,7 +1,6 @@
-// Score records are the source of truth for both the score history page and the
-// computed leaderboard.
 const mongoose = require('mongoose');
 
+// create a new schema for Score
 const scoreSchema = new mongoose.Schema({
     playerId: {
         type: mongoose.Schema.Types.ObjectId,
@@ -33,6 +32,7 @@ const scoreSchema = new mongoose.Schema({
     }
 });
 
+// create a new Score model based on scoreSchema
 const Score = mongoose.model('Score', scoreSchema, 'scores');
 
 module.exports = Score;

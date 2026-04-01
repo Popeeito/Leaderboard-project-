@@ -1,9 +1,6 @@
-// Admin-only game management controller. Games act as shared reference data for
-// scores and game-specific comments, so deletions require extra care.
 const Game = require('../models/game-model');
 const Score = require('../models/score-model');
 
-// Shared form state keeps add/edit views consistent.
 function buildGameViewModel(overrides = {}) {
     return {
         game: null,
@@ -18,7 +15,6 @@ function buildGameViewModel(overrides = {}) {
     };
 }
 
-// Central list renderer keeps error handling for the games page in one place.
 async function renderGamesPage(res, overrides = {}) {
     try {
         const games = overrides.games || await Game.find();
@@ -35,15 +31,17 @@ async function renderGamesPage(res, overrides = {}) {
     }
 }
 
+// GET - Show all games
 async function getAllGames(req, res) {
     return renderGamesPage(res);
 }
 
+// GET - Show add game form
 function showAddGameForm(req, res) {
     res.render('add-game', buildGameViewModel());
 }
 
-// Create a game after validating the fields expected by the schema and UI.
+// POST - Create a new game
 async function createGame(req, res) {
     try {
         const name = (req.body.name || '').trim();
@@ -103,7 +101,7 @@ async function createGame(req, res) {
     }
 }
 
-// Load the current game so the edit form can display existing values.
+// GET - Show edit game form
 async function showEditGameForm(req, res) {
     try {
         const game = await Game.findOne({ _id: req.params.id });
@@ -129,7 +127,7 @@ async function showEditGameForm(req, res) {
     }
 }
 
-// Update keeps validation aligned with creation to avoid inconsistent records.
+// POST - Update a game
 async function updateGame(req, res) {
     try {
         const name = (req.body.name || '').trim();
@@ -211,9 +209,10 @@ async function updateGame(req, res) {
     }
 }
 
-// Games with linked scores cannot be deleted because score history depends on them.
+// POST - Delete a game
 async function deleteGame(req, res) {
     try {
+        // 1. Find the specific document first
         const game = await Game.findById(req.params.id);
 
         if (!game) {
@@ -229,7 +228,8 @@ async function deleteGame(req, res) {
             });
         }
         
-        // Calling deleteOne on the document triggers the schema cleanup hook for comments.
+        // 2. If the game exists, call deleteOne() on the document itself.
+        // THIS is what triggers your gameSchema.post('deleteOne') hook!
         await game.deleteOne();
 
         res.redirect('/games');

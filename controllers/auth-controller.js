@@ -1,11 +1,8 @@
-// Authentication and account controller. This file handles public auth flows,
-// current-user account pages, and profile views for other players.
 const Player = require('../models/player-model');
 const bcrypt = require('bcrypt');
 const Score = require('../models/score-model');
 const { getReviewee, getAverageRating } = require('./review-controller');
 
-// View-model helpers keep form re-renders consistent after validation failures.
 function buildLoginViewModel(overrides = {}) {
     return {
         error: null,
@@ -41,7 +38,6 @@ function buildEditAccountViewModel(player, overrides = {}) {
     };
 }
 
-// The account page always includes the current player's reviews and average rating.
 async function renderAccountPage(res, sessionUser, overrides = {}) {
     const player = await Player.findOne({ _id: sessionUser.id });
 
@@ -72,7 +68,6 @@ async function renderAccountPage(res, sessionUser, overrides = {}) {
     });
 }
 
-// Viewing another profile uses a different template and review form state.
 async function renderViewAccountPage(res, sessionUser, playerName, overrides = {}) {
     const player = await Player.findOne({ username: playerName });
 
@@ -114,17 +109,18 @@ async function renderViewAccountPage(res, sessionUser, playerName, overrides = {
     });
 }
 
+// GET - Show login form
 function showLoginForm(req, res) {
     res.render('login', buildLoginViewModel());
 }
 
-// Login validates credentials, then stores the minimum identity data in the session.
+// POST - Handle login
 async function login(req, res) {
     try {
         const { username, password } = req.body;
         const formData = { username: username || '' };
 
-        // Preserve the typed username so the user does not need to re-enter it.
+        // Validation: check all fields are provided
         if (!username || !password) {
             return res.render('login', buildLoginViewModel({
                 error: 'Username and password are required.',
@@ -132,6 +128,7 @@ async function login(req, res) {
             }));
         }
 
+        // Find the player by username
         const player = await Player.findOne({ username: username });
 
         if (!player) {
@@ -141,8 +138,9 @@ async function login(req, res) {
             }));
         }
 
-        // Compare the submitted password with the stored hashed password.
-        const match = await bcrypt.compare(password, player.password);
+        // Check password (plain text comparison for simplicity as taught in class)
+
+        const match = await bcrypt.compare(password, player.password)
 
         if (!match) {
             return res.render('login', buildLoginViewModel({
@@ -151,7 +149,7 @@ async function login(req, res) {
             }));
         }
 
-        // Only store the fields the rest of the app needs across requests.
+        // Set current user
         req.session.user = {
             id: player._id,
             username: player.username,
@@ -169,17 +167,18 @@ async function login(req, res) {
     }
 }
 
+// GET - Handle logout
 function logout(req, res) {
     req.session.destroy(() => {
-        res.redirect('/login');
-    });
-}
+    res.redirect('/login')});
+    }
 
+// GET - Show register form
 function showRegisterForm(req, res) {
     res.render('register', buildRegisterViewModel());
 }
 
-// Registration creates a player account after basic server-side validation.
+// POST - Handle registration
 async function register(req, res) {
     try {
         const { username, email, password, confirmPassword } = req.body;
@@ -188,6 +187,7 @@ async function register(req, res) {
             email: email || ''
         };
 
+        // Validation: check all fields
         if (!username || !email || !password || !confirmPassword) {
             return res.render('register', buildRegisterViewModel({
                 error: 'All fields are required.',
@@ -195,6 +195,7 @@ async function register(req, res) {
             }));
         }
 
+        // Validation: check password match
         if (password !== confirmPassword) {
             return res.render('register', buildRegisterViewModel({
                 error: 'Passwords do not match.',
@@ -202,6 +203,7 @@ async function register(req, res) {
             }));
         }
 
+        // Validation: check password length
         if (password.length < 6) {
             return res.render('register', buildRegisterViewModel({
                 error: 'Password must be at least 6 characters.',
@@ -209,6 +211,7 @@ async function register(req, res) {
             }));
         }
 
+        // Validation: check username length
         if (username.length < 3 || username.length > 20) {
             return res.render('register', buildRegisterViewModel({
                 error: 'Username must be between 3 and 20 characters.',
@@ -216,13 +219,15 @@ async function register(req, res) {
             }));
         }
 
+        // Validation: check email format
         if (!email.includes('@')) {
             return res.render('register', buildRegisterViewModel({
                 error: 'Please enter a valid email address.',
                 formData
             }));
         }
-        const encryptedPassword = await bcrypt.hash(password, 10);
+        const encryptedPassword = await bcrypt.hash(password,10)
+        // Create the player
         await Player.create({
             username: username,
             email: email,
@@ -251,7 +256,7 @@ async function register(req, res) {
     }
 }
 
-// Account pages depend on a valid session user that still exists in the database.
+// GET - Show current account
 async function showAccount(req, res) {
     try {
         const player = await Player.findOne({ _id: req.session.user.id });
@@ -267,15 +272,15 @@ async function showAccount(req, res) {
     }
 }
 
-// The edit form starts from stored values and leaves password fields blank.
+// GET - Show edit account form
 async function showEditAccountForm(req, res) {
     try {
         const player = await Player.findOne({ _id: req.session.user.id });
 
         if (!player) {
             return req.session.destroy(() => {
-                res.redirect('/login');
-            });
+            res.redirect('/login');
+    });
         }
 
         res.render('edit-account', buildEditAccountViewModel(player));
@@ -293,7 +298,7 @@ async function showEditAccountForm(req, res) {
     }
 }
 
-// Updating the account also refreshes the session username if it changes.
+// POST - Update current account
 async function updateAccount(req, res) {
     try {
         const { username, email, password, confirmPassword } = req.body;
@@ -307,8 +312,7 @@ async function updateAccount(req, res) {
 
         if (!player) {
             return req.session.destroy(() => {
-                res.redirect('/login');
-            });
+            res.redirect('/login')});
         }
 
         if (!username || !email || !password || !confirmPassword) {
@@ -346,13 +350,12 @@ async function updateAccount(req, res) {
             }));
         }
 
-        const encryptedPassword = await bcrypt.hash(password, 10);
+        const encryptedPassword = await bcrypt.hash(password,10)
         await Player.updateOne(
             { _id: req.session.user.id },
-            { username: username, email: email, password: encryptedPassword }
+            { username: username, email: email, password: encryptedPassword}
         );
 
-        // Keep later requests consistent with the newly updated account data.
         req.session.user = {
             id: req.session.user.id,
             username: username,
@@ -387,7 +390,7 @@ async function updateAccount(req, res) {
     }
 }
 
-// Accounts cannot be deleted while score history still points at them.
+// POST - Delete current account
 async function deleteAccount(req, res) {
     try {
         const player = await Player.findOne({ _id: req.session.user.id });
@@ -407,7 +410,7 @@ async function deleteAccount(req, res) {
 
         await player.deleteOne();
         req.session.destroy(() => {
-            res.redirect('/login');
+            res.redirect('/login')
         });
     } catch (error) {
         return renderAccountPage(res, req.session.user, {
@@ -415,15 +418,12 @@ async function deleteAccount(req, res) {
         });
     }
 }
-
-// Viewing another account reuses the account-style data and tracks profile visits.
+// GET - View Other Player Account
 async function viewPlayerAccount(req, res) {
     const playerName = req.params.username;
     const currentUser = req.session.user.username;
 
-    if (playerName === currentUser) {
-        return res.redirect('/account');
-    }
+    if (playerName === currentUser) return res.redirect('/account');
 
     try {
         const player = await Player.findOne({ username: playerName });
@@ -433,7 +433,7 @@ async function viewPlayerAccount(req, res) {
             });
         }
 
-        // Views are recorded here because this is the point where a profile is visited.
+        // Increment view count
         await Player.updateOne(
             { username: playerName },
             { views: player.views + 1 }   
@@ -447,7 +447,7 @@ async function viewPlayerAccount(req, res) {
     }
 }
 
-// Small helper used by other controllers that need the current session user.
+// Function to get current user (for use in other controllers)
 function getCurrentUser(req) {
     return req.session.user;
 }

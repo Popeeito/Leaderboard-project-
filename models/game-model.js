@@ -1,7 +1,7 @@
-// Games act as reference data for score entry and game-specific discussion pages.
 const mongoose = require('mongoose');
 const GameComment = require('./game-comment-model');
 
+// create a new schema for Game
 const gameSchema = new mongoose.Schema({
     name: {
         type: String,
@@ -26,9 +26,9 @@ const gameSchema = new mongoose.Schema({
     }
 });
 
-// Removing a game should also remove comments that no longer have a valid parent.
 gameSchema.post('deleteOne', { document: true, query: false }, async function() {
     try {
+        // Delete comments associated with the game
         await GameComment.deleteMany({ gameId: this._id });
 
         console.log(`Successfully cleaned up related data for deleted game: ${this.name}`);
@@ -37,6 +37,7 @@ gameSchema.post('deleteOne', { document: true, query: false }, async function() 
     }
 });
 
+// create a new Game model based on gameSchema
 const Game = mongoose.model('Game', gameSchema, 'games');
 
 module.exports = Game;

@@ -1,10 +1,6 @@
-// Review controller. Reviews are attached to player profiles and keep both
-// ObjectId references and snapshot names for historical display.
 const Player = require('../models/player-model');
 const PlayerReview = require('../models/player-review-model');
 
-// These helpers accept either populated documents or plain ids because review
-// queries are not always returned in the same shape.
 function getReferenceId(reference) {
     if (!reference) {
         return null;
@@ -32,7 +28,6 @@ function getPlayerIdentity(player) {
     };
 }
 
-// Build a query only when a valid review target can be identified.
 function buildReviewPlayerQuery(player, idField) {
     const identity = getPlayerIdentity(player);
 
@@ -43,7 +38,6 @@ function buildReviewPlayerQuery(player, idField) {
     return { [idField]: identity.id };
 }
 
-// Snapshot names are preferred so reviews still read well after account changes.
 function getReviewerDisplayName(review) {
     return review.reviewerName || getReferenceUsername(review.reviewerId) || 'Deleted Player';
 }
@@ -52,7 +46,6 @@ function getRevieweeDisplayName(review) {
     return review.revieweeName || getReferenceUsername(review.revieweeId) || 'Deleted Player';
 }
 
-// Normalize raw review documents into the exact shape used by the templates.
 function normalizeReview(review) {
     const normalized = review.toObject ? review.toObject() : { ...review };
 
@@ -66,7 +59,6 @@ function normalizeReview(review) {
     return normalized;
 }
 
-// Review actions should return to the reviewed player's profile when possible.
 function getReviewRedirectPath(review) {
     const normalized = normalizeReview(review);
 
@@ -77,14 +69,12 @@ function getReviewRedirectPath(review) {
     return '/account';
 }
 
-// Used to decide whether an error should return to the user's own account page.
 function isReviewReceivedByUser(review, user) {
     const revieweeOwnerId = getReferenceId(review.revieweeId);
 
     return Boolean(revieweeOwnerId && String(revieweeOwnerId) === String(user.id));
 }
 
-// Resolve either side of the review relationship back to a Player document.
 async function findReviewRelatedPlayer(review, side) {
     const idField = side === 'reviewer' ? 'reviewerId' : 'revieweeId';
     const playerId = getReferenceId(review[idField]);
@@ -96,7 +86,6 @@ async function findReviewRelatedPlayer(review, side) {
     return null;
 }
 
-// A review may be managed by its author or by an admin.
 function canManageReview(req, review) {
     const reviewerOwnerId = getReferenceId(review.reviewerId);
 
@@ -107,7 +96,6 @@ function canManageReview(req, review) {
     return req.session.user.role === 'admin';
 }
 
-// Render the logged-in user's own profile page with review data included.
 async function renderOwnAccountPage(res, req, overrides = {}) {
     const player = await Player.findOne({ _id: req.session.user.id });
     const reviews = player ? await getReviewee(player) : [];
@@ -125,7 +113,6 @@ async function renderOwnAccountPage(res, req, overrides = {}) {
     });
 }
 
-// Render another player's profile page, including review form defaults.
 async function renderRevieweePage(res, req, revieweePlayer, overrides = {}) {
     const player = revieweePlayer ? await Player.findOne({ _id: revieweePlayer._id || revieweePlayer.id || revieweePlayer }) : null;
     const reviews = player ? await getReviewee(player) : [];
@@ -148,7 +135,6 @@ async function renderRevieweePage(res, req, revieweePlayer, overrides = {}) {
     });
 }
 
-// The edit page works with a normalized review shape so the template stays simple.
 async function renderReviewEditPage(res, review, overrides = {}) {
     const reviewViewModel = normalizeReview(review);
 
@@ -164,7 +150,6 @@ async function renderReviewEditPage(res, review, overrides = {}) {
     });
 }
 
-// Retrieve reviews received by a player, newest first.
 async function getReviewee(revieweePlayer) {
     try {
         const query = buildReviewPlayerQuery(revieweePlayer, 'revieweeId');
@@ -186,7 +171,6 @@ async function getReviewee(revieweePlayer) {
     }
 }
 
-// Retrieve reviews written by a player. This helper is available for future reuse.
 async function getReviewer(reviewerPlayer) {
     try {
         const query = buildReviewPlayerQuery(reviewerPlayer, 'reviewerId');
@@ -208,7 +192,6 @@ async function getReviewer(reviewerPlayer) {
     }
 }
 
-// Create a new review or replace the existing one for the same reviewer-reviewee pair.
 async function createReview(req, res) {
     let revieweePlayer = null;
     const formData = {
@@ -257,7 +240,6 @@ async function createReview(req, res) {
             });
         }
 
-        // Each reviewer-reviewee pair is stored as one logical review record.
         const existingReview = await PlayerReview.findOne({
             reviewerId: reviewerPlayer._id,
             revieweeId: revieweePlayer._id
@@ -299,7 +281,6 @@ async function createReview(req, res) {
     }
 }
 
-// Delete respects ownership rules and redirects back to the most relevant profile page.
 async function deleteReview(req, res) {
     try {
         const review = await PlayerReview.findOne({ _id: req.params.id })
@@ -331,7 +312,6 @@ async function deleteReview(req, res) {
 
         await review.deleteOne();
 
-        // If the deleted review belonged on the current user's own page, return there directly.
         if (isCurrentUsersReceivedReview) {
             return res.redirect('/account');
         }
@@ -345,7 +325,6 @@ async function deleteReview(req, res) {
     }
 }
 
-// Load one review into the edit form after confirming the current user may manage it.
 async function showEditReviewForm(req, res) {
     const reviewId = req.params.id;
     try {
@@ -382,7 +361,6 @@ async function showEditReviewForm(req, res) {
     }
 }
 
-// Editing also refreshes snapshot names so the review stays readable over time.
 async function editReview(req, res) {
     const reviewId = req.params.id;
     const newComments = req.body.comments ? req.body.comments.trim() : '';
@@ -440,7 +418,6 @@ async function editReview(req, res) {
             comments: newComments,
             rating: newRating,
             updatedAt: Date.now(),
-            // Snapshot names protect the rendered review if linked accounts later disappear.
             reviewerName: review.reviewerName || reviewerPlayer?.username || 'Deleted Player',
             revieweeName: review.revieweeName || revieweePlayer?.username || 'Deleted Player'
         };
@@ -480,7 +457,6 @@ async function editReview(req, res) {
     }
 }
 
-// Average rating is computed in code so the template receives a ready-to-display value.
 async function getAverageRating(revieweePlayer) {
     try {
         const query = buildReviewPlayerQuery(revieweePlayer, 'revieweeId');

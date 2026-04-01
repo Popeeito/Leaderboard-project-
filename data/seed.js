@@ -1,5 +1,3 @@
-// Seed script for local development and coursework demos. It resets the main
-// collections, inserts sample records, and links related documents by id.
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 const { connectToDatabase, formatDatabaseError } = require('../utils/database');
@@ -11,7 +9,7 @@ const PlayerReview = require('../models/player-review-model');
 const Announcement = require('../models/announcement-model');
 const GameComment = require('../models/game-comment-model');
 
-// Static sample data is defined first, then converted into linked MongoDB documents.
+// Sample data as provided in your original seed.js file
 
 const players = [
     { username: 'admin', email: 'admin@game.com', password: 'admin123', role: 'admin' },
@@ -224,12 +222,13 @@ const playerReviews = [
     }
 ];
 
+// Async function to seed the database
 async function seedDB() {
     try {
         await connectToDatabase();
         console.log("MongoDB connected successfully");
 
-        // Start from a clean state so repeated seeds stay predictable for marking/demo use.
+        // Clear existing data
         await Player.deleteMany({});
         await Score.deleteMany({});
         await Game.deleteMany({});
@@ -238,19 +237,20 @@ async function seedDB() {
         await GameComment.deleteMany({});
         console.log("Existing data cleared");
 
-        // Store only hashed passwords, even in sample accounts.
+        // Hash passwords for each player
         const hashedPlayers = await Promise.all(players.map(async (player) => {
-            const hashedPassword = await bcrypt.hash(player.password, 10);
-            return { ...player, password: hashedPassword };
+            const hashedPassword = await bcrypt.hash(player.password, 10);  // 10 is the salt rounds
+            return { ...player, password: hashedPassword };  // Replace the plain password with the hashed one
         }));
 
+        // Insert sample players with hashed passwords
         const insertedPlayers = await Player.insertMany(hashedPlayers);
         console.log("Sample players inserted");
 
+        // Insert sample games and retrieve the inserted games with _id
         const insertedGames = await Game.insertMany(games);
         console.log("Sample games inserted");
 
-        // These lookup maps let later collections refer to players/games by id.
         const playerIdsByUsername = {};
         insertedPlayers.forEach((player) => {
             playerIdsByUsername[player.username] = player._id;
@@ -270,10 +270,11 @@ async function seedDB() {
             createdAt: scoreEntry.playedAt
         }));
 
+        // Insert sample scores
         await Score.insertMany(scoreDocuments);
         console.log("Sample scores inserted");
 
-        // Reviews keep both references and snapshot names to match the live schema.
+        // Insert sample reviews
         const reviewDocuments = playerReviews.map((review) => ({
             reviewerId: playerIdsByUsername[review.reviewerUsername] || null,
             reviewerName: review.reviewerUsername,
@@ -286,6 +287,7 @@ async function seedDB() {
         await PlayerReview.insertMany(reviewDocuments);
         console.log("Sample reviews inserted");
 
+        // Insert Announcements
         const announcementDocuments = announcements.map((announcement) => ({
             title: announcement.title,
             content: announcement.content,
@@ -299,11 +301,12 @@ async function seedDB() {
         await Announcement.insertMany(announcementDocuments);
         console.log("Sample announcements inserted");
 
-        // Resolve each comment's game title into the corresponding inserted game id.
+        // Insert Game Comments, associating each with the correct gameId
         const gameCommentsWithIds = gameComments.map(comment => {
+            // Find the corresponding game inserted and use its _id as gameId
             const game = insertedGames.find(game => game.name === comment.gameTitle);
             return {
-                gameId: game._id,
+                gameId: game._id,  // Use the gameId (ObjectId) from the inserted game
                 author: comment.author,
                 comments: comment.comments
             };

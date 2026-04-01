@@ -1,10 +1,7 @@
-// Admin-only player management controller. The current user edits their own
-// profile through auth-controller.js, while this file manages overall accounts.
 const Player = require('../models/player-model');
 const bcrypt = require('bcrypt');
 const Score = require('../models/score-model');
 
-// View-model helpers keep form state consistent after validation errors.
 function buildAddPlayerViewModel(overrides = {}) {
     return {
         error: null,
@@ -28,7 +25,6 @@ function buildEditPlayerViewModel(overrides = {}) {
     };
 }
 
-// Central list renderer keeps player page responses consistent across success and error paths.
 async function renderPlayersPage(res, overrides = {}) {
     try {
         const players = overrides.players || await Player.find();
@@ -45,15 +41,17 @@ async function renderPlayersPage(res, overrides = {}) {
     }
 }
 
+// get - show all players from database
 async function getAllPlayers(req, res) {
     return renderPlayersPage(res);
 }
 
+// get - show add player form
 function showAddPlayerForm(req, res) {
     res.render('add-player', buildAddPlayerViewModel());
 }
 
-// Admin-created accounts follow the same validation rules as self-registration.
+// post - save new player to database
 async function createPlayer(req, res) {
     try {
         const username = (req.body.username || '').trim();
@@ -64,6 +62,7 @@ async function createPlayer(req, res) {
             email
         };
 
+        // check if all fields are provided
         if (!username || !email || !password) {
             return res.render('add-player', buildAddPlayerViewModel({
                 error: 'All fields are required.',
@@ -71,6 +70,7 @@ async function createPlayer(req, res) {
             }));
         }
 
+        //  check username length
         if (username.length < 3 || username.length > 20) {
             return res.render('add-player', buildAddPlayerViewModel({
                 error: 'Username must be between 3 and 20 characters.',
@@ -78,6 +78,7 @@ async function createPlayer(req, res) {
             }));
         }
 
+        // check password length
         if (password.length < 6) {
             return res.render('add-player', buildAddPlayerViewModel({
                 error: 'Password must be at least 6 characters.',
@@ -85,14 +86,16 @@ async function createPlayer(req, res) {
             }));
         }
 
+        // check email format
         if (!email.includes('@')) {
             return res.render('add-player', buildAddPlayerViewModel({
                 error: 'Please enter a valid email address.',
                 formData
             }));
         }
-        // Passwords are hashed before storage so the database never keeps plain text.
-        const encryptedPassword = await bcrypt.hash(password, 10);
+        // hash password before save
+        const encryptedPassword = await bcrypt.hash(password,10);
+        // create the player in the database
 
         await Player.create({
             username,
@@ -103,7 +106,7 @@ async function createPlayer(req, res) {
 
         res.redirect('/players');
     } catch (error) {
-        // Unique indexes on username/email surface here as duplicate-key errors.
+        // handle duplicate key error
         if (error.code === 11000) {
             return res.render('add-player', buildAddPlayerViewModel({
                 error: 'Username or email already exists.',
@@ -123,7 +126,7 @@ async function createPlayer(req, res) {
     }
 }
 
-// Editing starts by loading the current record so the form can be pre-filled.
+// get - load edit player form with player data
 async function showEditPlayerForm(req, res) {
     try {
         const player = await Player.findOne({ _id: req.params.id });
@@ -146,7 +149,7 @@ async function showEditPlayerForm(req, res) {
     }
 }
 
-// Updating a player may also require refreshing the current session username.
+// post - update player details in database
 async function updatePlayer(req, res) {
     try {
         const username = (req.body.username || '').trim();
@@ -163,6 +166,7 @@ async function updatePlayer(req, res) {
             }));
         }
 
+        // ensures fields are not empty
         if (!username || !email) {
             return res.render('edit-player', buildEditPlayerViewModel({
                 player,
@@ -192,7 +196,6 @@ async function updatePlayer(req, res) {
             { username, email }
         );
 
-        // If an admin edits their own username, the active session must match.
         if (String(player._id) === String(req.session.user.id)) {
             req.session.user = {
                 ...req.session.user,
@@ -229,7 +232,7 @@ async function updatePlayer(req, res) {
     }
 }
 
-// Deletion is blocked when it would orphan score history or remove the final admin.
+// post - delete a player from database
 async function deletePlayer(req, res) {
     try {
         const player = await Player.findOne({ _id: req.params.id });
@@ -256,7 +259,6 @@ async function deletePlayer(req, res) {
             }
         }
 
-        // Deleting the currently logged-in admin should also end that browser session.
         const isDeletingSelf = String(player._id) === String(req.session.user.id);
 
         await player.deleteOne();
@@ -270,7 +272,7 @@ async function deletePlayer(req, res) {
             });
         }
 
-        res.redirect('/players');
+        res.redirect('/players'); 
     } catch (error) {
         console.error('Error deleting player:', error);
         return renderPlayersPage(res, {
@@ -278,6 +280,8 @@ async function deletePlayer(req, res) {
         });
     }
 }
+
+
 
 module.exports = {
     getAllPlayers,

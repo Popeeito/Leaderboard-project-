@@ -1,5 +1,3 @@
-// Each game comment belongs to one game and records the author's username as a
-// lightweight snapshot for display.
 const mongoose = require('mongoose');
 
 const gameCommentSchema = new mongoose.Schema({

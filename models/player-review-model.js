@@ -1,5 +1,3 @@
-// Reviews keep both player references and snapshot names so older feedback can
-// still be displayed even if one of the linked accounts is later removed.
 const mongoose = require('mongoose');
 
 const playerReviewSchema = new mongoose.Schema({
@@ -22,17 +20,17 @@ const playerReviewSchema = new mongoose.Schema({
         required: true
     },
     comments: {
-        type: String,
+        type: String,  // Optional comments from the reviewer
         trim: true,
         required: true
     },
     createdAt: {
         type: Date,
-        default: Date.now
+        default: Date.now  // Automatically set the date when the review is created
     },
     updatedAt: {
         type: Date,
-        default: Date.now
+        default: Date.now  // Automatically set the date when the review is updated
     },
     rating: {
         type: Number,
@@ -42,7 +40,6 @@ const playerReviewSchema = new mongoose.Schema({
     }
 });
 
-// Limit each reviewer-reviewee pair to one active review record.
 playerReviewSchema.index(
     { reviewerId: 1, revieweeId: 1 },
     {
@@ -54,6 +51,7 @@ playerReviewSchema.index(
     }
 );
 
+// Create and export the model
 const PlayerReview = mongoose.model('PlayerReview', playerReviewSchema);
 
 module.exports = PlayerReview;

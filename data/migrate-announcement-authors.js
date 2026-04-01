@@ -1,5 +1,3 @@
-// One-time migration: backfill announcement author references and snapshot names
-// for databases created before the final reference-based model.
 const { connectToDatabase, formatDatabaseError } = require('../utils/database');
 const Player = require('../models/player-model');
 const Announcement = require('../models/announcement-model');
@@ -12,7 +10,6 @@ async function migrateAnnouncementAuthors() {
         const players = await Player.find({}, 'username').lean();
         const playerIdsByUsername = {};
 
-        // Build a lookup table so older string usernames can be matched to Player ids.
         players.forEach((player) => {
             playerIdsByUsername[player.username] = player._id;
         });
@@ -24,7 +21,6 @@ async function migrateAnnouncementAuthors() {
             const update = {};
             const legacyPostedBy = announcement.postedBy ? announcement.postedBy.trim() : '';
 
-            // Preserve a displayable author label even if the legacy document had no reference.
             if (!announcement.authorName) {
                 update.authorName = legacyPostedBy || 'Unknown Admin';
             }

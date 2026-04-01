@@ -1,5 +1,3 @@
-// One-time migration: backfill reviewer/reviewee references and remove duplicate
-// review pairs created before the unique index was introduced.
 const { connectToDatabase, formatDatabaseError } = require('../utils/database');
 const Player = require('../models/player-model');
 const PlayerReview = require('../models/player-review-model');
@@ -12,7 +10,6 @@ async function migratePlayerReviewPlayers() {
         const players = await Player.find({}, 'username').lean();
         const playerIdsByUsername = {};
 
-        // Map usernames to ids so older review records can be upgraded in place.
         players.forEach((player) => {
             playerIdsByUsername[player.username] = player._id;
         });
@@ -29,7 +26,6 @@ async function migratePlayerReviewPlayers() {
             const revieweeId = review.revieweeId || playerIdsByUsername[revieweeName] || null;
             const pairKey = reviewerId && revieweeId ? `${reviewerId}:${revieweeId}` : null;
 
-            // Keep only the most recent review for a reviewer-reviewee pair.
             if (pairKey) {
                 if (seenPairs.has(pairKey)) {
                     await PlayerReview.deleteOne({ _id: review._id });
