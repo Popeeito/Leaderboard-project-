@@ -4,6 +4,7 @@
     <title>Edit Score - Game Scoreboard</title>
 </head>
 <body>
+    <% const safeFormData = typeof formData !== 'undefined' ? formData : { playerId: '', gameId: '', score: '', difficulty: 'medium', playedAt: '' }; %>
     <h2>Edit Score</h2>
 
     <% if (error) { %>
@@ -12,49 +13,46 @@
 
     <% if (scoreEntry) { %>
         <form action="/scores/edit/<%= scoreEntry._id %>" method="post">
-            <label for="playerName">Player Name:</label><br>
+            <label for="playerId">Player Name:</label><br>
             <% if (user.role === 'admin') { %>
-                <select id="playerName" name="playerName" required>
+                <select id="playerId" name="playerId" required>
                     <option value="">--Select a Player--</option>
                     <% players.forEach(player => { %>
-                        <option value="<%= player.username %>" <%= player.username === scoreEntry.playerName ? 'selected' : '' %>><%= player.username %></option>
+                        <option value="<%= player._id %>" <%= String(safeFormData.playerId) === String(player._id) ? 'selected' : '' %>><%= player.username %></option>
                     <% }) %>
                 </select>
             <% } else { %>
-                <input type="hidden" name="playerName" value="<%= scoreEntry.playerName %>">
-                <p><%= scoreEntry.playerName %></p>
+                <% const selectedPlayer = players.find(player => String(player._id) === String(safeFormData.playerId)); %>
+                <input type="hidden" name="playerId" value="<%= safeFormData.playerId %>">
+                <p><%= selectedPlayer ? selectedPlayer.username : user.username %></p>
             <% } %>
             <br><br>
 
-            <label for="gameName">Game Name:</label><br>
+            <label for="gameId">Game Name:</label><br>
             <% if (games.length > 0) { %>
-                <% const currentGameExists = games.some(game => game.name === scoreEntry.gameName); %>
-                <select id="gameName" name="gameName" required>
+                <select id="gameId" name="gameId" required>
                     <option value="">--Select a Game--</option>
-                    <% if (!currentGameExists && scoreEntry.gameName) { %>
-                        <option value="<%= scoreEntry.gameName %>" selected><%= scoreEntry.gameName %></option>
-                    <% } %>
                     <% games.forEach(game => { %>
-                        <option value="<%= game.name %>" <%= game.name === scoreEntry.gameName ? 'selected' : '' %>><%= game.name %></option>
+                        <option value="<%= game._id %>" <%= String(safeFormData.gameId) === String(game._id) ? 'selected' : '' %>><%= game.name %></option>
                     <% }) %>
                 </select>
             <% } else { %>
-                <input type="text" id="gameName" name="gameName" value="<%= scoreEntry.gameName %>" required>
+                <p>No games available. Ask an admin to add a game first.</p>
             <% } %>
             <br><br>
 
             <label for="score">Score:</label><br>
-            <input type="number" id="score" name="score" min="0" value="<%= scoreEntry.score %>" required><br><br>
+            <input type="number" id="score" name="score" min="0" value="<%= safeFormData.score %>" required><br><br>
 
             <label for="difficulty">Difficulty:</label><br>
             <select id="difficulty" name="difficulty">
-                <option value="easy" <%= scoreEntry.difficulty === 'easy' ? 'selected' : '' %>>Easy</option>
-                <option value="medium" <%= scoreEntry.difficulty === 'medium' ? 'selected' : '' %>>Medium</option>
-                <option value="hard" <%= scoreEntry.difficulty === 'hard' ? 'selected' : '' %>>Hard</option>
+                <option value="easy" <%= safeFormData.difficulty === 'easy' ? 'selected' : '' %>>Easy</option>
+                <option value="medium" <%= safeFormData.difficulty === 'medium' ? 'selected' : '' %>>Medium</option>
+                <option value="hard" <%= safeFormData.difficulty === 'hard' ? 'selected' : '' %>>Hard</option>
             </select><br><br>
 
             <label for="playedAt">Played At:</label><br>
-            <input type="date" id="playedAt" name="playedAt" value="<%= scoreEntry.playedAt.toISOString().split('T')[0] %>" required><br><br>
+            <input type="date" id="playedAt" name="playedAt" value="<%= safeFormData.playedAt %>" required><br><br>
 
             <button type="submit">Update Score</button>
         </form>

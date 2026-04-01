@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const announcementController = require('../controllers/announcement-controller');  
-const { isAuthenticated, isAdmin } = require('../controllers/auth-controller');    
+const { isAuthenticated, isAdmin } = require('../middleware/auth-middleware');    
 
 // Public route - anyone can view
 router.get('/announcements', announcementController.getAllAnnouncements);

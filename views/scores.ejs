@@ -4,6 +4,7 @@
     <title>Manage Scores - Game Scoreboard</title>
 </head>
 <body>
+    <% const safeScores = Array.isArray(scores) ? scores : []; %>
     <h2>Manage Scores</h2>
 
     <p>
@@ -21,7 +22,7 @@
         <p style="color: red;"><%= error %></p>
     <% } %>
 
-    <% if (scores.length === 0) { %>
+    <% if (safeScores.length === 0) { %>
         <p>No scores recorded yet.</p>
     <% } else { %>
         <table border="1" cellpadding="8" cellspacing="0">
@@ -34,7 +35,7 @@
                 <th>Played At</th>
                 <th>Actions</th>
             </tr>
-            <% scores.forEach((entry, index) => { %>
+            <% safeScores.forEach((entry, index) => { %>
                 <tr>
                     <td><%= index + 1 %></td>
                     <td><%= entry.playerName %></td>
@@ -43,7 +44,7 @@
                     <td><%= entry.difficulty %></td>
                     <td><%= entry.playedAt.toLocaleDateString() %></td>
                     <td>
-                        <% if (user && (user.role === 'admin' || entry.playerName === user.username)) { %>
+                        <% if (user && (user.role === 'admin' || entry.ownerId === user.id)) { %>
                             <a href="/scores/edit/<%= entry._id %>">Edit</a>
                             |
                             <form action="/scores/delete/<%= entry._id %>" method="post" style="display:inline;">

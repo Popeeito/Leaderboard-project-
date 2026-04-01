@@ -4,6 +4,8 @@
     <title>Game Comments - Game Scoreboard</title>
 </head>
 <body>
+    <% const safeCommentFormData = typeof commentFormData !== 'undefined' ? commentFormData : { comments: '' }; %>
+    <% const safeComments = Array.isArray(comments) ? comments : []; %>
     <h2>Game Comments</h2>
 
     <p>
@@ -29,14 +31,14 @@
         <hr>
         <h3>Write a comment:</h3>
         <form action="/games/<%= game._id %>/comments" method="POST">
-            <textarea id="comments" name="comments" rows="4" cols="60"></textarea>
+            <textarea id="comments" name="comments" rows="4" cols="60"><%= safeCommentFormData.comments %></textarea>
             <br>
             <button type="submit">Submit Comment</button>
         </form>
 
         <br>
         <h3>Comments:</h3>
-        <% if (comments.length > 0) { %>
+        <% if (safeComments.length > 0) { %>
             <table border="1" cellpadding="8" cellspacing="0">
                 <tr>
                     <th>Author</th>
@@ -44,7 +46,7 @@
                     <th>Posted On</th>
                     <th>Actions</th>
                 </tr>
-                <% comments.forEach(comment => { %>
+                <% safeComments.forEach(comment => { %>
                     <tr>
                         <td><%= comment.author %></td>
                         <td><%= comment.comments %></td>
@@ -56,6 +58,8 @@
                                 <form action="/games/comments/delete/<%= comment._id %>" method="POST" style="display:inline;">
                                     <button type="submit">Delete</button>
                                 </form>
+                            <% } else { %>
+                                -
                             <% } %>
                         </td>
                     </tr>

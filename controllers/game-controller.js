@@ -1,42 +1,103 @@
 const Game = require('../models/game-model');
+const Score = require('../models/score-model');
+
+function buildGameViewModel(overrides = {}) {
+    return {
+        game: null,
+        error: null,
+        formData: {
+            name: '',
+            description: '',
+            developer: '',
+            releaseYear: ''
+        },
+        ...overrides
+    };
+}
+
+async function renderGamesPage(res, overrides = {}) {
+    try {
+        const games = overrides.games || await Game.find();
+        return res.render('games', {
+            games,
+            error: null,
+            ...overrides
+        });
+    } catch (error) {
+        return res.render('games', {
+            games: [],
+            error: overrides.error || 'Failed to retrieve games: ' + error.message
+        });
+    }
+}
 
 // GET - Show all games
 async function getAllGames(req, res) {
-    try {
-        const games = await Game.find();
-        res.render('games', { games: games, error: null });
-    } catch (error) {
-        res.render('games', { games: [], error: 'Failed to retrieve games: ' + error.message });
-    }
+    return renderGamesPage(res);
 }
 
 // GET - Show add game form
 function showAddGameForm(req, res) {
-    res.render('add-game', { error: null });
+    res.render('add-game', buildGameViewModel());
 }
 
 // POST - Create a new game
 async function createGame(req, res) {
     try {
-        const { name, description, developer, releaseYear } = req.body;
+        const name = (req.body.name || '').trim();
+        const description = (req.body.description || '').trim();
+        const developer = (req.body.developer || '').trim();
+        const releaseYear = (req.body.releaseYear || '').trim();
+        const formData = {
+            name,
+            description,
+            developer,
+            releaseYear
+        };
 
-        if (!name) {
-            return res.render('add-game', { error: 'Game name is required.' });
+        if (!name || !description || !developer || !releaseYear) {
+            return res.render('add-game', buildGameViewModel({
+                error: 'All fields are required.',
+                formData
+            }));
+        }
+
+        if (Number.isNaN(Number(releaseYear)) || Number(releaseYear) <= 0) {
+            return res.render('add-game', buildGameViewModel({
+                error: 'Release year must be a valid positive number.',
+                formData
+            }));
         }
 
         await Game.create({
-            name: name,
-            description: description,
-            developer: developer,
-            releaseYear: releaseYear
+            name,
+            description,
+            developer,
+            releaseYear
         });
 
         res.redirect('/games');
     } catch (error) {
         if (error.code === 11000) {
-            return res.render('add-game', { error: 'Game name already exists.' });
+            return res.render('add-game', buildGameViewModel({
+                error: 'Game name already exists.',
+                formData: {
+                    name: (req.body.name || '').trim(),
+                    description: (req.body.description || '').trim(),
+                    developer: (req.body.developer || '').trim(),
+                    releaseYear: (req.body.releaseYear || '').trim()
+                }
+            }));
         }
-        res.render('add-game', { error: 'Failed to create game: ' + error.message });
+        res.render('add-game', buildGameViewModel({
+            error: 'Failed to create game: ' + error.message,
+            formData: {
+                name: (req.body.name || '').trim(),
+                description: (req.body.description || '').trim(),
+                developer: (req.body.developer || '').trim(),
+                releaseYear: (req.body.releaseYear || '').trim()
+            }
+        }));
     }
 }
 
@@ -45,41 +106,106 @@ async function showEditGameForm(req, res) {
     try {
         const game = await Game.findOne({ _id: req.params.id });
         if (!game) {
-            return res.render('edit-game', { game: null, error: 'Game not found.' });
+            return res.render('edit-game', buildGameViewModel({
+                error: 'Game not found.'
+            }));
         }
-        res.render('edit-game', { game: game, error: null });
+
+        res.render('edit-game', buildGameViewModel({
+            game,
+            formData: {
+                name: game.name,
+                description: game.description,
+                developer: game.developer,
+                releaseYear: game.releaseYear
+            }
+        }));
     } catch (error) {
-        res.render('edit-game', { game: null, error: 'Failed to load game: ' + error.message });
+        res.render('edit-game', buildGameViewModel({
+            error: 'Failed to load game: ' + error.message
+        }));
     }
 }
 
 // POST - Update a game
 async function updateGame(req, res) {
     try {
-        const { name, description, developer, releaseYear } = req.body;
+        const name = (req.body.name || '').trim();
+        const description = (req.body.description || '').trim();
+        const developer = (req.body.developer || '').trim();
+        const releaseYear = (req.body.releaseYear || '').trim();
+        const game = await Game.findOne({ _id: req.params.id });
+        const formData = {
+            name,
+            description,
+            developer,
+            releaseYear
+        };
 
-        if (!name) {
-            const game = await Game.findOne({ _id: req.params.id });
-            return res.render('edit-game', { game: game, error: 'Game name is required.' });
+        if (!game) {
+            return res.render('edit-game', buildGameViewModel({
+                error: 'Game not found.'
+            }));
+        }
+
+        if (!name || !description || !developer || !releaseYear) {
+            return res.render('edit-game', buildGameViewModel({
+                game,
+                error: 'All fields are required.',
+                formData
+            }));
+        }
+
+        if (Number.isNaN(Number(releaseYear)) || Number(releaseYear) <= 0) {
+            return res.render('edit-game', buildGameViewModel({
+                game,
+                error: 'Release year must be a valid positive number.',
+                formData
+            }));
         }
 
         await Game.updateOne(
             { _id: req.params.id },
             {
-                name: name,
-                description: description,
-                developer: developer,
-                releaseYear: releaseYear
+                name,
+                description,
+                developer,
+                releaseYear
             }
         );
 
         res.redirect('/games');
     } catch (error) {
+        const game = {
+            _id: req.params.id,
+            name: (req.body.name || '').trim(),
+            description: (req.body.description || '').trim(),
+            developer: (req.body.developer || '').trim(),
+            releaseYear: (req.body.releaseYear || '').trim()
+        };
+
         if (error.code === 11000) {
-            const game = await Game.findOne({ _id: req.params.id });
-            return res.render('edit-game', { game: game, error: 'Game name already exists.' });
+            return res.render('edit-game', buildGameViewModel({
+                game,
+                error: 'Game name already exists.',
+                formData: {
+                    name: game.name,
+                    description: game.description,
+                    developer: game.developer,
+                    releaseYear: game.releaseYear
+                }
+            }));
         }
-        res.redirect('/games');
+        res.render('edit-game', buildGameViewModel({
+            game,
+            error: 'Failed to update game: ' + error.message,
+            formData: {
+                name: game.name,
+                description: game.description,
+                developer: game.developer,
+                releaseYear: game.releaseYear
+            }
+        }));
     }
 }
 
@@ -88,17 +214,30 @@ async function deleteGame(req, res) {
     try {
         // 1. Find the specific document first
         const game = await Game.findById(req.params.id);
+
+        if (!game) {
+            return renderGamesPage(res, {
+                error: 'Game not found.'
+            });
+        }
+
+        const linkedScores = await Score.countDocuments({ gameId: game._id });
+        if (linkedScores > 0) {
+            return renderGamesPage(res, {
+                error: 'Cannot delete this game because score records are still linked to it.'
+            });
+        }
         
         // 2. If the game exists, call deleteOne() on the document itself.
         // THIS is what triggers your gameSchema.post('deleteOne') hook!
-        if (game) {
-            await game.deleteOne();
-        }
+        await game.deleteOne();
 
         res.redirect('/games');
     } catch (error) {
         console.error("Error deleting game:", error);
-        res.redirect('/games');
+        return renderGamesPage(res, {
+            error: 'Failed to delete game: ' + error.message
+        });
     }
 }
 

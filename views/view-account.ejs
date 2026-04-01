@@ -4,11 +4,14 @@
     <title>Player Account - Game Scoreboard</title>
 </head>
 <body>
-    <h2><%=player.username%>'s Account</h2>
+    <% const safeReviewFormData = typeof reviewFormData !== 'undefined' ? reviewFormData : { rating: '', comments: '' }; %>
+    <% const safeCurrentUserId = typeof currentUserId !== 'undefined' ? String(currentUserId) : ''; %>
+    <% const safeReviews = Array.isArray(reviews) ? reviews : []; %>
+    <h2><%= player ? player.username + "'s Account" : 'Player Account' %></h2>
 
     <p>
-        <a href="/leaderboard">Leaderboard</a> ||
-        <a href="/logout">Logout</a> ||
+        <a href="/leaderboard">Leaderboard</a> |
+        <a href="/logout">Logout</a> |
         <a href="/account">My Account</a>
     </p>
 
@@ -55,23 +58,26 @@
         <p><a href="/index.html">Back to Home</a></p>
         <hr>
         <h3><strong>Write a review:</strong></h3>
+        <% if (reviewError) { %>
+            <p style="color: red;"><%= reviewError %></p>
+        <% } %>
         <form action="/review" method="POST">
             <label for="rating">Rating:</label>
             <select name="rating" id="rating" required>
-                <option value="1">1 - Poor</option>
-                <option value="2">2 - Fair</option>
-                <option value="3">3 - Good</option>
-                <option value="4">4 - Very Good</option>
-                <option value="5">5 - Excellent</option>
+                <option value="1" <%= String(safeReviewFormData.rating) === '1' ? 'selected' : '' %>>1 - Poor</option>
+                <option value="2" <%= String(safeReviewFormData.rating) === '2' ? 'selected' : '' %>>2 - Fair</option>
+                <option value="3" <%= String(safeReviewFormData.rating) === '3' ? 'selected' : '' %>>3 - Good</option>
+                <option value="4" <%= String(safeReviewFormData.rating) === '4' ? 'selected' : '' %>>4 - Very Good</option>
+                <option value="5" <%= String(safeReviewFormData.rating) === '5' ? 'selected' : '' %>>5 - Excellent</option>
             </select>
             <br><br>
-            <textarea id="comments" name="comments" rows="4" cols="60" required></textarea>
+            <textarea id="comments" name="comments" rows="4" cols="60" required><%= safeReviewFormData.comments %></textarea>
             <br>
             <button type="submit">Submit Review</button>
-            <input type="hidden" name="reviewee" value="<%=player.username%>">
+            <input type="hidden" name="revieweeId" value="<%= player._id %>">
         </form>
         <br>
-        <% if (reviews.length > 0) {%>
+        <% if (safeReviews.length > 0) {%>
             <table border="1" cellpadding="8" cellspacing="0">
                 <tr>
                     <th>Reviewer</th>
@@ -80,17 +86,29 @@
                     <th>Posted On</th>
                     <th>Actions</th>
                 </tr>
-            <% reviews.forEach(review => {%>
+            <% safeReviews.forEach(review => {%>
                 <tr>
-                    <td><a href="/view-account/<%= review.reviewer %>"><%=review.reviewer%></a></td>
+                    <td>
+                        <% if (review.reviewerProfileUsername) { %>
+                            <a href="/view-account/<%= review.reviewerProfileUsername %>"><%= review.reviewerDisplayName %></a>
+                        <% } else { %>
+                            <%= review.reviewerDisplayName %>
+                        <% } %>
+                    </td>
                     <td><%=review.comments%></td>
                     <td><%= review.rating ? review.rating + '/5' : 'N/A' %></td>
-                    <td><%=review.updatedAt.toLocaleDateString()%></td>             
-                        <% if (review.reviewer === currentUser) {%>
-                    <th><a href="/review/edit/<%=review._id%>">Edit</a></th>
-                        <%} else {%>
-                    <th><a>-</a></th>
+                    <td><%=review.updatedAt.toLocaleDateString()%></td>
+                    <td>
+                        <% if (review.reviewerOwnerId === safeCurrentUserId || review.reviewerDisplayName === currentUser || currentRole === 'admin') { %>
+                            <a href="/review/edit/<%=review._id%>">Edit</a>
+                            |
+                            <form action="/review/delete/<%= review._id %>" method="POST" style="display:inline;">
+                                <button type="submit">Delete</button>
+                            </form>
+                        <% } else { %>
+                            -
                         <% } %>
+                    </td>
                 </tr>
             <%})%>
             </table>

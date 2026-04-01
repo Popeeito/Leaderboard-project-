@@ -9,8 +9,13 @@ const announcementSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-    postedBy: {
-        type: String,   
+    authorId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Player',
+        default: null
+    },
+    authorName: {
+        type: String,
         required: true
     },
     category: {

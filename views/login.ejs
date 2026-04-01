@@ -4,6 +4,7 @@
     <title>Login - Game Scoreboard</title>
 </head>
 <body>
+    <% const safeFormData = typeof formData !== 'undefined' ? formData : { username: '' }; %>
     <h2>Login</h2>
 
     <% if (error) { %>
@@ -12,7 +13,7 @@
 
     <form action="/login" method="post">
         <label for="username">Username:</label><br>
-        <input type="text" id="username" name="username" required><br><br>
+        <input type="text" id="username" name="username" value="<%= safeFormData.username %>" required><br><br>
 
         <label for="password">Password:</label><br>
         <input type="password" id="password" name="password" required><br><br>

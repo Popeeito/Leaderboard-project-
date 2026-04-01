@@ -4,6 +4,8 @@
     <title>My Account - Game Scoreboard</title>
 </head>
 <body>
+    <% const safeCurrentUserId = typeof currentUserId !== 'undefined' ? String(currentUserId) : ''; %>
+    <% const safeReviews = Array.isArray(reviews) ? reviews : []; %>
     <h2>My Account</h2>
 
     <p>
@@ -12,7 +14,6 @@
         <% if (player && player.role === 'admin') { %>
             <a href="/players">Manage Players</a> |
             <a href="/games">Manage Games</a> |
-            <a href="/leaderboard/manage">Manage Leaderboard</a> |
         <% } %>
         <a href="/logout">Logout</a>
     </p>
@@ -69,7 +70,7 @@
     
     <hr>
     <h3>Reviews:</h3>
-    <% if (reviews.length >0) {%>
+    <% if (safeReviews.length > 0) {%>
         <table border="1" cellpadding="8" cellspacing="0">
             <tr>
                 <th>Reviewer</th>
@@ -78,13 +79,29 @@
                 <th>Posted On</th>
                 <th>Actions</th>
             </tr>
-            <% reviews.forEach(review => {%>
+            <% safeReviews.forEach(review => {%>
                 <tr>
-                    <td><a href="/view-account/<%= review.reviewer %>"><%=review.reviewer%></a></td>
+                    <td>
+                        <% if (review.reviewerProfileUsername) { %>
+                            <a href="/view-account/<%= review.reviewerProfileUsername %>"><%= review.reviewerDisplayName %></a>
+                        <% } else { %>
+                            <%= review.reviewerDisplayName %>
+                        <% } %>
+                    </td>
                     <td><%=review.comments%></td>
                     <td><%= review.rating ? review.rating + '/5' : 'N/A' %></td>
                     <td><%=review.updatedAt.toLocaleDateString()%></td>
-                    <td><form action="/review/delete/<%=review._id%>" method="POST"><button type='submit'>Delete</button></form></td>
+                    <td>
+                        <% if (review.reviewerOwnerId === safeCurrentUserId || review.reviewerDisplayName === currentUser || currentRole === 'admin') { %>
+                            <a href="/review/edit/<%= review._id %>">Edit</a>
+                            |
+                            <form action="/review/delete/<%=review._id%>" method="POST" style="display:inline;">
+                                <button type='submit'>Delete</button>
+                            </form>
+                        <% } else { %>
+                            -
+                        <% } %>
+                    </td>
                 </tr>
             <%})%>
         </table>

@@ -3,11 +3,8 @@ const mongoose = require('mongoose');
 const gameCommentSchema = new mongoose.Schema({
     gameId: {
         type: mongoose.Schema.Types.ObjectId,
+        ref: 'Game',
         required: [true, 'A game comment must belong to a game']
-    },
-    gameName: {
-        type: String,
-        required: [true, 'A game comment must have a game name']
     },
     author: {
         type: String,

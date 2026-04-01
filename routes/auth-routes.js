@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/auth-controller');
-const { isAuthenticated } = require('../controllers/auth-controller');
+const { isAuthenticated } = require('../middleware/auth-middleware');
 
 // GET - Show login form
 router.get('/login', authController.showLoginForm);

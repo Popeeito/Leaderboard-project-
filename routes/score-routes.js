@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const scoreController = require('../controllers/score-controller');
-const { isAuthenticated } = require('../controllers/auth-controller');
+const { isAuthenticated } = require('../middleware/auth-middleware');
 
 // show all scores 
 router.get('/scores', isAuthenticated, scoreController.getAllScores);

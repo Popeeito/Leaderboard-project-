@@ -5,119 +5,188 @@ function canManageComment(req, comment) {
     return comment.author === req.session.user.username || req.session.user.role === 'admin';
 }
 
+function buildCommentFormData(source = {}) {
+    return {
+        comments: source.comments ?? ''
+    };
+}
+
+async function findGameForComment(comment) {
+    if (!comment?.gameId) {
+        return null;
+    }
+
+    return Game.findById(comment.gameId);
+}
+
+async function findGameById(gameId) {
+    try {
+        return await Game.findById(gameId);
+    } catch (error) {
+        return null;
+    }
+}
+
+function getCommentGameLabel(game = null) {
+    return game?.name || 'Deleted Game';
+}
+
+function buildCommentRedirectPath(comment, game = null) {
+    if (game?._id) {
+        return `/games/${game._id}/comments`;
+    }
+
+    if (comment?.gameId) {
+        return `/games/${comment.gameId}/comments`;
+    }
+
+    return '/leaderboard';
+}
+
+async function renderGameCommentsPage(res, req, game, overrides = {}) {
+    const comments = game ? await GameComment.find({ gameId: game._id }).sort({ createdAt: -1 }) : [];
+
+    return res.render('game-comments', {
+        game,
+        comments,
+        currentUser: req.session.user.username,
+        currentRole: req.session.user.role,
+        error: null,
+        commentFormData: buildCommentFormData(),
+        ...overrides
+    });
+}
+
+function renderEditCommentPage(res, comment, overrides = {}) {
+    return res.render('edit-game-comment', {
+        comment,
+        gameName: 'Deleted Game',
+        backLink: '/leaderboard',
+        error: null,
+        formData: buildCommentFormData(comment),
+        ...overrides
+    });
+}
+
 async function showGameComments(req, res) {
     try {
-        const game = await Game.findOne({ _id: req.params.id });
+        const game = await findGameById(req.params.id);
 
         if (!game) {
-            return res.render('game-comments', {
-                game: null,
-                comments: [],
-                currentUser: req.session.user.username,
-                currentRole: req.session.user.role,
+            return renderGameCommentsPage(res, req, null, {
                 error: 'Game not found.'
             });
         }
 
-        const comments = await GameComment.find({ gameId: game._id }).sort({ createdAt: -1 });
-
-        res.render('game-comments', {
-            game: game,
-            comments: comments,
-            currentUser: req.session.user.username,
-            currentRole: req.session.user.role,
+        return renderGameCommentsPage(res, req, game, {
             error: req.query.error || null
         });
     } catch (error) {
-        res.render('game-comments', {
-            game: null,
-            comments: [],
-            currentUser: req.session.user.username,
-            currentRole: req.session.user.role,
+        return renderGameCommentsPage(res, req, null, {
             error: 'Failed to load game comments: ' + error.message
         });
     }
 }
 
 async function createGameComment(req, res) {
+    const formData = buildCommentFormData({
+        comments: req.body.comments ? req.body.comments.trim() : ''
+    });
+
     try {
-        const game = await Game.findOne({ _id: req.params.id });
+        const game = await findGameById(req.params.id);
 
         if (!game) {
-            return res.redirect('/leaderboard');
+            return renderGameCommentsPage(res, req, game, {
+                error: 'Game not found.',
+                commentFormData: formData
+            });
         }
 
-        const comments = req.body.comments ? req.body.comments.trim() : '';
+        const comments = formData.comments;
 
         if (!comments) {
-            const gameComments = await GameComment.find({ gameId: game._id }).sort({ createdAt: -1 });
-            return res.render('game-comments', {
-                game: game,
-                comments: gameComments,
-                currentUser: req.session.user.username,
-                currentRole: req.session.user.role,
-                error: 'Comment is required.'
+            return renderGameCommentsPage(res, req, game, {
+                error: 'Comment is required.',
+                commentFormData: formData
             });
         }
 
         await GameComment.create({
             gameId: game._id,
-            gameName: game.name,
             author: req.session.user.username,
-            comments: comments
+            comments
         });
 
         res.redirect(`/games/${game._id}/comments`);
     } catch (error) {
-        const game = await Game.findOne({ _id: req.params.id });
-        const gameComments = game ? await GameComment.find({ gameId: game._id }).sort({ createdAt: -1 }) : [];
-
-        res.render('game-comments', {
-            game: game,
-            comments: gameComments,
-            currentUser: req.session.user.username,
-            currentRole: req.session.user.role,
-            error: 'Failed to create comment: ' + error.message
+        const game = await findGameById(req.params.id);
+        return renderGameCommentsPage(res, req, game, {
+            error: 'Failed to create comment: ' + error.message,
+            commentFormData: formData
         });
     }
 }
 
 async function showEditGameCommentForm(req, res) {
     try {
-        const comment = await GameComment.findOne({ _id: req.params.commentId });
+        const comment = await GameComment.findById(req.params.commentId);
 
         if (!comment) {
-            return res.redirect('/leaderboard');
+            return renderEditCommentPage(res, null, {
+                error: 'Comment not found.'
+            });
         }
+
+        const game = await findGameForComment(comment);
+        const backLink = buildCommentRedirectPath(comment, game);
 
         if (!canManageComment(req, comment)) {
-            return res.redirect(`/games/${comment.gameId}/comments?error=You can only edit your own comments unless you are an admin.`);
+            return res.redirect(`${backLink}?error=You can only edit your own comments unless you are an admin.`);
         }
 
-        res.render('edit-game-comment', { comment: comment, error: null });
+        return renderEditCommentPage(res, comment, {
+            gameName: getCommentGameLabel(game),
+            backLink
+        });
     } catch (error) {
-        res.redirect('/leaderboard');
+        return renderEditCommentPage(res, null, {
+            error: 'Failed to load comment: ' + error.message
+        });
     }
 }
 
 async function updateGameComment(req, res) {
-    let comment;
+    const formData = buildCommentFormData({
+        comments: req.body.comments ? req.body.comments.trim() : ''
+    });
 
     try {
-        comment = await GameComment.findOne({ _id: req.params.commentId });
+        const comment = await GameComment.findById(req.params.commentId);
 
         if (!comment) {
-            return res.redirect('/leaderboard');
+            return renderEditCommentPage(res, null, {
+                error: 'Comment not found.'
+            });
         }
+
+        const game = await findGameForComment(comment);
+        const gameName = getCommentGameLabel(game);
+        const backLink = buildCommentRedirectPath(comment, game);
 
         if (!canManageComment(req, comment)) {
-            return res.redirect(`/games/${comment.gameId}/comments?error=You can only edit your own comments unless you are an admin.`);
+            return res.redirect(`${backLink}?error=You can only edit your own comments unless you are an admin.`);
         }
 
-        const newComments = req.body.comments ? req.body.comments.trim() : '';
+        const newComments = formData.comments;
 
         if (!newComments) {
-            return res.render('edit-game-comment', { comment: comment, error: 'Comment is required.' });
+            return renderEditCommentPage(res, comment, {
+                error: 'Comment is required.',
+                gameName,
+                backLink,
+                formData
+            });
         }
 
         await GameComment.updateOne(
@@ -125,32 +194,55 @@ async function updateGameComment(req, res) {
             { comments: newComments, updatedAt: Date.now() }
         );
 
-        res.redirect(`/games/${comment.gameId}/comments`);
+        res.redirect(backLink);
     } catch (error) {
-        if (comment) {
-            return res.render('edit-game-comment', { comment: comment, error: 'Failed to update comment: ' + error.message });
+        try {
+            const comment = await GameComment.findById(req.params.commentId);
+
+            if (comment) {
+                const game = await findGameForComment(comment);
+                return renderEditCommentPage(res, comment, {
+                    error: 'Failed to update comment: ' + error.message,
+                    gameName: getCommentGameLabel(game),
+                    backLink: buildCommentRedirectPath(comment, game),
+                    formData
+                });
+            }
+        } catch (lookupError) {
+            return renderEditCommentPage(res, null, {
+                error: 'Failed to update comment: ' + error.message
+            });
         }
 
-        res.redirect('/leaderboard');
+        return renderEditCommentPage(res, null, {
+            error: 'Failed to update comment: ' + error.message
+        });
     }
 }
 
 async function deleteGameComment(req, res) {
     try {
-        const comment = await GameComment.findOne({ _id: req.params.commentId });
+        const comment = await GameComment.findById(req.params.commentId);
 
         if (!comment) {
-            return res.redirect('/leaderboard');
+            return renderEditCommentPage(res, null, {
+                error: 'Comment not found.'
+            });
         }
 
+        const game = await findGameForComment(comment);
+        const backLink = buildCommentRedirectPath(comment, game);
+
         if (!canManageComment(req, comment)) {
-            return res.redirect(`/games/${comment.gameId}/comments?error=You can only delete your own comments unless you are an admin.`);
+            return res.redirect(`${backLink}?error=You can only delete your own comments unless you are an admin.`);
         }
 
         await GameComment.deleteOne({ _id: req.params.commentId });
-        res.redirect(`/games/${comment.gameId}/comments`);
+        res.redirect(backLink);
     } catch (error) {
-        res.redirect('/leaderboard');
+        return renderEditCommentPage(res, null, {
+            error: 'Failed to delete comment: ' + error.message
+        });
     }
 }
 

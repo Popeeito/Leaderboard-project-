@@ -1,167 +1,169 @@
 # Game Scoreboard / Leaderboard
 
-A web application for tracking game scores and displaying a top 10 leaderboard. Built with Node.js, Express.js, and MongoDB.
+An IS113-style web application built with Node.js, Express, MongoDB, EJS, `express-session`, and `bcrypt`. The codebase follows the lecture structure with separate `routes`, `controllers`, `models`, `views`, middleware, and database utilities.
 
 ## Features
-- CRUD operations for players and scores
-- CRUD operations for games
-- Top 10 leaderboard sorted by highest scores
-- Basic authentication (login/register) and authorization (admin/player roles)
-- Data validation and error handling
-- Simple HTML front-end using EJS template engine
+- Session-based registration, login, logout, authentication, and authorization
+- Admin/player role separation
+- CRUD for players, games, scores, announcements, player reviews, and game comments
+- Top 10 leaderboard generated directly from score records
+- Reference-based MongoDB relationships for scores, announcements, reviews, and game comments
+- EJS form rendering with validation and retained user input
 
 ## Project Structure
-```
+```text
 game-scoreboard/
 ├── controllers/
-│   ├── announcement-controller.js
-│   ├── auth-controller.js
-│   ├── game-controller.js
-│   ├── leaderboard-controller.js
-│   ├── player-controller.js
-│   ├── review-controller.js      
-│   └── score-controller.js
 ├── data/
-│   └── seed.js
+├── middleware/
 ├── models/
-│   ├── announcement-model.js
-│   ├── game-model.js
-│   ├── player-model.js
-│   └── score-model.js
 ├── public/
-│   └── index.html
 ├── routes/
-│   ├── announcement-routes.js
-│   ├── auth-routes.js
-│   ├── game-routes.js
-│   ├── leaderboard-routes.js
-│   ├── player-routes.js
-│   ├── review-routes.js 
-│   └── score-routes.js
+├── utils/
 ├── views/
-│   ├── account.ejs                 
-│   ├── add-announcement.ejs 
-│   ├── add-game.ejs
-│   ├── add-leaderboard.ejs
-│   ├── add-player.ejs
-│   ├── add-score.ejs
-│   ├── announcements.ejs 
-│   ├── edit-account.ejs 
-│   ├── edit-announcement.ejs 
-│   ├── edit-game.ejs
-│   ├── edit-leaderboard.ejs
-│   ├── edit-player.ejs
-│   ├── edit-review.ejs
-│   ├── edit-score.ejs
-│   ├── games.ejs
-│   ├── leaderboard.ejs
-│   ├── leaderboard-manage.ejs 
-│   ├── login.ejs
-│   ├── players.ejs
-│   ├── public-account.ejs
-│   ├── register.ejs
-│   ├── scores.ejs
-|   └── view-account.ejs 
-
-├── config.env
+├── config.env.example
 ├── package.json
 ├── README.md
 └── server.js
 ```
 
-## How to Set Up
+## Setup
 
-### Step 1: Prerequisites
-- Node.js installed on your computer
-- A MongoDB Atlas account (or local MongoDB)
+### 1. Prerequisites
+- Node.js installed
+- Access to MongoDB Atlas or a local MongoDB server
 
-### Step 2: Configure MongoDB Connection
-1. Open the `config.env` file in the root of the project.
-2. Replace the placeholder values with your MongoDB Atlas credentials, and include an explicit database name so the app does not fall back to MongoDB's default `test` database:
-   ```
-   DB=mongodb+srv://<USERNAME>:<PASSWORD>@<CLUSTERADDRESS>/game-scoreboard?retryWrites=true&w=majority
-   ```
-   - Replace `<USERNAME>` with your MongoDB username
-   - Replace `<PASSWORD>` with your MongoDB password
-   - Replace `<CLUSTERADDRESS>` with your cluster address (e.g., `cluster0.abc123.mongodb.net`)
-   - Replace `game-scoreboard` with your preferred app database name if needed, but do not omit the database segment
-   - If your password contains special characters such as `@`, `:`, `/`, or `?`, URL-encode the password before placing it in the connection string
+### 2. Create the local environment file
+Copy `config.env.example` to `config.env` and fill in your own values:
 
-### Step 3: Install Dependencies
-Open terminal, navigate to the `game-scoreboard` folder and run:
+```env
+DB=mongodb+srv://<USERNAME>:<PASSWORD>@<CLUSTER_ADDRESS>/<DATABASE_NAME>?retryWrites=true&w=majority
+SECRET=<LONG_RANDOM_SECRET>
 ```
+
+Notes:
+- `config.env` is now ignored by git and should stay local only.
+- Include an explicit database name in the connection string.
+- URL-encode the password if it contains characters such as `@`, `:`, `/`, or `?`.
+
+### 3. Install dependencies
+```bash
 npm install
 ```
 
-### Step 4: Seed the Database (Optional but Recommended)
-To populate the database with sample data, run:
-```
-node data/seed.js
-```
-This will create sample players and scores in the database named in `config.env`.
-It also creates sample games for the score forms: `Space Invaders`, `Pac-Man`, and `Tetris`.
-
-### Step 5: Run the Application
-Start the server:
-```
-node server.js
-```
-Or if you have nodemon installed:
-```
-nodemon server.js
+### 4. Seed sample data
+```bash
+npm run seed
 ```
 
-### Step 6: Access the Application
-Open a web browser and navigate to:
+This clears the database and inserts:
+- sample players with hashed passwords
+- sample games
+- sample scores linked by `playerId` and `gameId`
+- sample announcements with `authorId` and `authorName`
+- sample player reviews with `reviewerId`, `revieweeId`, and snapshot names
+- sample game comments linked by `gameId`
+
+### 5. Migration commands
+Run these only if you already have older project data created before the final reference-based cleanup:
+
+```bash
+npm run migrate:announcement-authors
+npm run migrate:game-comment-games
+npm run migrate:player-review-players
 ```
+
+Optional combined command:
+
+```bash
+npm run migrate:all
+```
+
+Use migrations when:
+- your database still contains legacy announcement `postedBy` data
+- your game comments were created before `gameId` became the source of truth
+- your player reviews were created before `reviewerId` / `revieweeId` were introduced
+
+If you are starting from a fresh seeded database, you do not need to run the migrations.
+
+### 6. Start the application
+```bash
+npm start
+```
+
+Optional:
+```bash
+npm run nodemon
+```
+
+### 7. Open the app
+Visit:
+
+```text
 http://localhost:8000/index.html
 ```
 
-## MongoDB Troubleshooting
+## Sample Accounts
 
-- `bad auth : authentication failed`
-  - Verify the MongoDB Atlas database username and password in `config.env`
-  - Confirm that the database user still exists in Atlas and has access to the cluster
-  - If you recently reset the Atlas password, update `config.env` with the new one
-- `querySrv ECONNREFUSED` or `ENOTFOUND`
-  - Check your internet connection, VPN/firewall settings, and DNS
-  - Confirm your current IP address is allowed in Atlas Network Access
-- `E11000 duplicate key error ... index: isbn_1 dup key: { isbn: null }` while seeding
-  - Your app is likely pointed at an old collection in MongoDB's default `test` database
-  - Update `config.env` to use a dedicated database name such as `game-scoreboard`
-  - `deleteMany({})` removes documents but does not remove old indexes, so stale indexes from unrelated projects can still break `insertMany()`
-  - If you intentionally want to keep using `test`, remove the stale `isbn_1` index from `test.players` before rerunning the seed script
-
-## Username / Password Details
-
-### Admin Account
+### Admin
 - Username: `admin`
 - Password: `admin123`
 
-### Sample Player Accounts
-- Username: `alice` | Password: `alice123`
-- Username: `bob` | Password: `bob12345`
-- Username: `charlie` | Password: `charlie1`
-- Username: `diana` | Password: `diana123`
+### Players
+- `alice` / `alice123`
+- `bob` / `bob12345`
+- `charlie` / `charlie1`
+- `diana` / `diana123`
 
-(These accounts are available after running `node data/seed.js`)
+## Final Data Model Notes
+- `Score` stores `playerId` and `gameId` references and drives the leaderboard directly.
+- `Announcement` stores `authorId` plus `authorName` snapshot data.
+- `PlayerReview` stores `reviewerId`, `revieweeId`, `reviewerName`, and `revieweeName`.
+- `GameComment` stores `gameId` as the game relationship source of truth.
+- Snapshot names are kept where historical display should remain readable after renames or deletions.
 
-### Sample Games
-- `Space Invaders`
-- `Pac-Man`
-- `Tetris`
+## Manual Verification Checklist
+- `http://localhost:8000/index.html` loads correctly.
+- Registration creates a player with a hashed password.
+- Login and logout work with session-based protection.
+- Non-admin users cannot access admin-only player/game routes.
+- Player CRUD works for admins.
+- Game CRUD works for admins.
+- Score CRUD works and the leaderboard updates immediately from score data.
+- Announcement CRUD works for admins and pinned announcements render first.
+- Game comments support create, edit, and delete with author/admin rules enforced.
+- Player reviews support create, edit, and delete with one review per reviewer-reviewee pair.
+- Validation failures re-render the relevant form with entered values preserved.
+- Deleting a player or game with linked scores is blocked with a clear error.
+- Renamed or deleted players/games still display stable historical labels where intended.
 
-## How to Use
+## Scripts
+- `npm start`: start the Express server
+- `npm run nodemon`: run the server with Nodemon
+- `npm run seed`: reset and seed the database
+- `npm run migrate:announcement-authors`: backfill announcement authorship references
+- `npm run migrate:game-comment-games`: backfill game comment `gameId` references
+- `npm run migrate:player-review-players`: backfill player review references
+- `npm run migrate:all`: run all three migration scripts
+- `npm test`: prints the manual-testing reminder because no automated test suite is configured
 
-1. Visit `http://localhost:8000/index.html` to see the home page.
-2. Click "View Leaderboard" to see the top 10 scores sorted by highest score.
-3. Click "Register" to create a new player account, or "Login" with an existing account.
-4. Once logged in, you can add, edit, and delete scores.
-5. Login as `admin` (password: `admin123`) to manage players and games (add, edit, delete).
+## MongoDB Troubleshooting
+- `bad auth : authentication failed`
+  Recheck the MongoDB username and password in `config.env`.
+- `querySrv ECONNREFUSED`, `ENOTFOUND`, or `ECONNREFUSED`
+  Check your network connection, DNS, VPN/firewall rules, and Atlas IP allowlist.
+- Duplicate key errors while seeding
+  Confirm the connection string points to the intended project database and that old indexes/data are not being reused unexpectedly.
 
 ## Technologies Used
 - Node.js
 - Express.js
 - MongoDB with Mongoose
-- EJS (Embedded JavaScript) template engine
-- dotenv for environment variables
+- EJS
+- express-session
+- bcrypt
+- dotenv
+
+## AI / LLM Disclosure
+- AI assistance was used for lower-order support work such as code review, gap analysis against the project briefing, refactor planning, code-structure cleanup, and documentation drafting.
+- The student team should still be able to explain the application flow, data model, route behavior, authentication logic, and implementation decisions during submission and presentation.
