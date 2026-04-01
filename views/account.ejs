@@ -84,7 +84,16 @@
                     <td><%=review.comments%></td>
                     <td><%= review.rating ? review.rating + '/5' : 'N/A' %></td>
                     <td><%=review.updatedAt.toLocaleDateString()%></td>
+                    <% if (player.role === "admin") {%>
+                    <td>
+                        <a href="/review/edit/<%=review._id%>">Edit</a> | 
+                        <form action="/review/delete/<%=review._id%>" method="POST" style="display: inline-block;">
+                        <button type='submit'>Delete</button>
+                        </form>
+                    </td>
+                    <%} else {%>
                     <td><form action="/review/delete/<%=review._id%>" method="POST"><button type='submit'>Delete</button></form></td>
+                    <% } %>
                 </tr>
             <%})%>
         </table>
