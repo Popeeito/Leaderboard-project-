@@ -1,16 +1,21 @@
+// Game comment controller. Comments belong to a game and are owned by the
+// author username stored at creation time.
 const Game = require('../models/game-model');
 const GameComment = require('../models/game-comment-model');
 
+// A comment may be managed by its original author or by any admin.
 function canManageComment(req, comment) {
     return comment.author === req.session.user.username || req.session.user.role === 'admin';
 }
 
+// Keep entered text available when validation fails.
 function buildCommentFormData(source = {}) {
     return {
         comments: source.comments ?? ''
     };
 }
 
+// Comments are linked by gameId, so the related game is often loaded separately.
 async function findGameForComment(comment) {
     if (!comment?.gameId) {
         return null;
@@ -19,6 +24,7 @@ async function findGameForComment(comment) {
     return Game.findById(comment.gameId);
 }
 
+// Invalid ids should fail gracefully instead of crashing the comments page.
 async function findGameById(gameId) {
     try {
         return await Game.findById(gameId);
@@ -27,10 +33,12 @@ async function findGameById(gameId) {
     }
 }
 
+// Fallback labels keep older comments readable if the game record has been removed.
 function getCommentGameLabel(game = null) {
     return game?.name || 'Deleted Game';
 }
 
+// Redirects are rebuilt dynamically so edit/delete flows can return to the correct page.
 function buildCommentRedirectPath(comment, game = null) {
     if (game?._id) {
         return `/games/${game._id}/comments`;
@@ -43,6 +51,7 @@ function buildCommentRedirectPath(comment, game = null) {
     return '/leaderboard';
 }
 
+// The listing page combines game details, existing comments, and the create form state.
 async function renderGameCommentsPage(res, req, game, overrides = {}) {
     const comments = game ? await GameComment.find({ gameId: game._id }).sort({ createdAt: -1 }) : [];
 
@@ -57,6 +66,7 @@ async function renderGameCommentsPage(res, req, game, overrides = {}) {
     });
 }
 
+// Edit view includes a back link because the parent game page is the natural return point.
 function renderEditCommentPage(res, comment, overrides = {}) {
     return res.render('edit-game-comment', {
         comment,
@@ -68,6 +78,7 @@ function renderEditCommentPage(res, comment, overrides = {}) {
     });
 }
 
+// Load all comments for a single game.
 async function showGameComments(req, res) {
     try {
         const game = await findGameById(req.params.id);
@@ -88,6 +99,7 @@ async function showGameComments(req, res) {
     }
 }
 
+// Create a comment only after confirming the target game still exists.
 async function createGameComment(req, res) {
     const formData = buildCommentFormData({
         comments: req.body.comments ? req.body.comments.trim() : ''
@@ -128,6 +140,7 @@ async function createGameComment(req, res) {
     }
 }
 
+// Editing first checks ownership so unauthorized users are sent back immediately.
 async function showEditGameCommentForm(req, res) {
     try {
         const comment = await GameComment.findById(req.params.commentId);
@@ -156,6 +169,7 @@ async function showEditGameCommentForm(req, res) {
     }
 }
 
+// Update reuses the same ownership and non-empty comment rules as creation.
 async function updateGameComment(req, res) {
     const formData = buildCommentFormData({
         comments: req.body.comments ? req.body.comments.trim() : ''
@@ -220,6 +234,7 @@ async function updateGameComment(req, res) {
     }
 }
 
+// Delete follows the same ownership check to keep comment moderation consistent.
 async function deleteGameComment(req, res) {
     try {
         const comment = await GameComment.findById(req.params.commentId);

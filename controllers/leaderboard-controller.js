@@ -1,11 +1,15 @@
+// Leaderboard controller. Rankings are computed directly from score documents
+// and can be filtered by recent time ranges.
 const Score = require('../models/score-model');
 const { getCurrentUser } = require('./auth-controller');
 
+// The same route supports multiple time windows through the `recent` query string.
 async function showLeaderboard(req, res) {
     try {
         const recent = req.query.recent?.trim() || 'allTime';
         const query = {};
 
+        // Build the MongoDB date filter before requesting the top 10 scores.
         if (recent === 'thisMonth') {
             const now = new Date();
             const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -24,6 +28,7 @@ async function showLeaderboard(req, res) {
             .sort({ score: -1, playedAt: 1 })
             .limit(10);
 
+        // Populate friendly labels so the template does not need to understand ObjectIds.
         const scores = scoreEntries.map((entry) => ({
             _id: entry._id,
             playerName: entry.playerId?.username || 'Deleted Player',

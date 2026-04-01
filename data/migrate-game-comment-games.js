@@ -1,3 +1,5 @@
+// One-time migration: convert legacy game comments from stored game names to
+// `gameId` references.
 const { connectToDatabase, formatDatabaseError } = require('../utils/database');
 const Game = require('../models/game-model');
 const GameComment = require('../models/game-comment-model');
@@ -10,6 +12,7 @@ async function migrateGameCommentGames() {
         const games = await Game.find({}, 'name').lean();
         const gameIdsByName = {};
 
+        // Comments created before the schema cleanup still point to games by name.
         games.forEach((game) => {
             gameIdsByName[game.name] = game._id;
         });

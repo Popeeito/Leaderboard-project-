@@ -1,24 +1,16 @@
+// Player management routes support admin CRUD over user accounts. Regular
+// players manage only their own profile through auth-routes.js.
 const express = require('express');
 const router = express.Router();
 const playerController = require('../controllers/player-controller');
 const { isAuthenticated, isAdmin } = require('../middleware/auth-middleware');
 
-// GET - Show all players (admin only)
+// These routes are protected twice: first by login, then by admin role.
 router.get('/players', isAuthenticated, isAdmin, playerController.getAllPlayers);
-
-// GET - Show add player form (admin only)
 router.get('/players/add', isAuthenticated, isAdmin, playerController.showAddPlayerForm);
-
-// POST - Create a new player (admin only)
 router.post('/players/add', isAuthenticated, isAdmin, playerController.createPlayer);
-
-// GET - Show edit player form (admin only)
 router.get('/players/edit/:id', isAuthenticated, isAdmin, playerController.showEditPlayerForm);
-
-// POST - Update a player (admin only)
 router.post('/players/edit/:id', isAuthenticated, isAdmin, playerController.updatePlayer);
-
-// POST - Delete a player (admin only)
 router.post('/players/delete/:id', isAuthenticated, isAdmin, playerController.deletePlayer);
 
 module.exports = router;

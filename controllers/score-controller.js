@@ -1,13 +1,18 @@
+// Score controller for score history CRUD. It also applies the rule that
+// admins may manage any score while players manage only their own.
 const Score = require('../models/score-model');
 const Player = require('../models/player-model');
 const Game = require('../models/game-model');
 
+// HTML date inputs expect a YYYY-MM-DD string rather than a full Date object.
 function todayDateValue() {
     return new Date().toISOString().split('T')[0];
 }
 
+// Build form state from the request so validation errors can re-render cleanly.
 function buildScoreFormData(req, overrides = {}) {
     const user = req.session.user;
+    // Players are locked to their own account, while admins may choose any player.
     const selectedPlayerId = user.role === 'admin' ? (req.body.playerId || '') : user.id;
 
     return {
@@ -20,6 +25,7 @@ function buildScoreFormData(req, overrides = {}) {
     };
 }
 
+// Convert a stored score back into the string values expected by the edit form.
 function buildScoreFormDataFromEntry(scoreEntry) {
     const playerId = scoreEntry.playerId && scoreEntry.playerId._id
         ? scoreEntry.playerId._id.toString()
@@ -37,6 +43,7 @@ function buildScoreFormDataFromEntry(scoreEntry) {
     };
 }
 
+// Ownership is checked in one place so edit/delete flows stay consistent.
 function canManageScore(scoreEntry, user) {
     if (user.role === 'admin') {
         return true;
@@ -49,6 +56,7 @@ function canManageScore(scoreEntry, user) {
     return ownerId === user.id;
 }
 
+// The scores page displays friendly names instead of raw ObjectId references.
 async function renderScoresPage(res, user, overrides = {}) {
     try {
         const { scores: providedScores, ...viewOverrides } = overrides;
@@ -59,6 +67,7 @@ async function renderScoresPage(res, user, overrides = {}) {
                 .populate('gameId', 'name')
                 .sort({ playedAt: -1, createdAt: -1 });
 
+        // Fallback labels keep older records readable if related documents were removed.
         const scores = scoreEntries.map((entry) => ({
             _id: entry._id,
             playerName: entry.playerId?.username || 'Deleted Player',
@@ -79,6 +88,7 @@ async function renderScoresPage(res, user, overrides = {}) {
     }
 }
 
+// Both add and edit pages need the same supporting data: players, games, and defaults.
 async function renderScoreForm(res, viewName, user, overrides = {}) {
     const [players, games] = await Promise.all([
         Player.find().sort({ username: 1 }),
@@ -106,6 +116,7 @@ async function getAllScores(req, res) {
     return renderScoresPage(res, req.session.user);
 }
 
+// The add form can fail before submission if related data cannot be loaded.
 async function showAddScoreForm(req, res) {
     try {
         await renderScoreForm(res, 'add-score', req.session.user);
@@ -121,11 +132,13 @@ async function showAddScoreForm(req, res) {
     }
 }
 
+// Create a score after validating ownership rules, numeric values, and references.
 async function createScore(req, res) {
     const formData = buildScoreFormData(req);
 
     try {
         const { gameId, score, difficulty, playedAt } = formData;
+        // Non-admin users cannot submit scores on behalf of another player.
         const playerId = req.session.user.role === 'admin' ? formData.playerId : req.session.user.id;
 
         if (!playerId || !gameId || score === '' || !playedAt) {
@@ -156,6 +169,7 @@ async function createScore(req, res) {
             Game.findById(gameId)
         ]);
 
+        // Verify the referenced player and game before creating the score document.
         if (!player || !game) {
             return renderScoreForm(res, 'add-score', req.session.user, {
                 error: 'Please select a valid player and game.',
@@ -180,6 +194,7 @@ async function createScore(req, res) {
     }
 }
 
+// Editing first loads the record with populated names so the form can show context.
 async function showEditScoreForm(req, res) {
     try {
         const scoreEntry = await Score.findById(req.params.id)
@@ -209,6 +224,7 @@ async function showEditScoreForm(req, res) {
     }
 }
 
+// Update follows the same validation rules as creation, with an added ownership check.
 async function updateScore(req, res) {
     const formData = buildScoreFormData(req);
 
@@ -229,6 +245,7 @@ async function updateScore(req, res) {
             });
         }
 
+        // Players keep their original owner id; only admins may reassign the score owner.
         const playerId = req.session.user.role === 'admin'
             ? formData.playerId
             : existingScore.playerId._id.toString();
@@ -293,6 +310,7 @@ async function updateScore(req, res) {
     }
 }
 
+// Deletion is allowed only for the score owner or an admin.
 async function deleteScore(req, res) {
     try {
         const scoreEntry = await Score.findById(req.params.id);

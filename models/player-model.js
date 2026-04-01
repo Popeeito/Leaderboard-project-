@@ -1,8 +1,9 @@
+// Players are the main user accounts for the system. Some related collections
+// store both references and snapshot names so historical content remains readable.
 const mongoose = require('mongoose');
 const PlayerReview = require('./player-review-model');
 const Announcement = require('./announcement-model');
 
-// create a new schema for Player
 const playerSchema = new mongoose.Schema({
     username: {
         type: String,
@@ -30,13 +31,14 @@ const playerSchema = new mongoose.Schema({
         type: Date,
         default: Date.now
     },
-        views: {
+    // Profile views are counted separately from authentication/account data.
+    views: {
         type: Number,
         default: 0
     },
 });
 
-// Middleware to update other schemas in case for player deletion
+// When a player is deleted, keep related content but detach broken references.
 playerSchema.post('deleteOne', { document: true, query: false }, async function() {
     try {
         await PlayerReview.updateMany(
@@ -54,13 +56,12 @@ playerSchema.post('deleteOne', { document: true, query: false }, async function(
             { $set: { authorId: null } }
         );
 
-        console.log(`Deleted score data: ${this.username}`);
+        console.log(`Detached related player references for: ${this.username}`);
     } catch (error) {
         console.error('Error cleaning up player data:', error);
     }
 });
 
-// create a new Player model based on playerSchema
 const Player = mongoose.model('Player', playerSchema, 'players');
 
 module.exports = Player;

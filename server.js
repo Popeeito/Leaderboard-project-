@@ -1,9 +1,11 @@
+// Main application entry point. This file configures Express, shared middleware,
+// route modules, and the database startup sequence.
 const path = require('path');
 const express = require('express');
 const { connectToDatabase, formatDatabaseError } = require('./utils/database');
 const session = require('express-session');
 
-// Import route files
+// Each route file registers one feature area of the application.
 const playerRoutes = require('./routes/player-routes');
 const scoreRoutes = require('./routes/score-routes');
 const gameRoutes = require('./routes/game-routes');
@@ -13,20 +15,19 @@ const reviewRoutes = require('./routes/review-routes');
 const gameCommentRoutes = require('./routes/game-comment-routes');
 const announcementRoutes = require('./routes/announcement-routes');
 
-// Create an Express server object
 const server = express();
 const viewsPath = path.join(__dirname, 'views');
 const publicPath = path.join(__dirname, 'public');
 
-// Middleware to parse form data and JSON
+// Parse both standard HTML form submissions and JSON request bodies.
 server.use(express.urlencoded({ extended: true }));
 server.use(express.json());
 
-// Set EJS as the template engine
+// EJS templates are stored in /views and used for all dynamic pages.
 server.set('view engine', 'ejs');
 server.set('views', viewsPath);
 
-// Set up session management
+// Session data stores the current logged-in user between requests.
 const secret = process.env.SECRET;
 server.use(session({
     secret: secret,
@@ -34,10 +35,10 @@ server.use(session({
     saveUninitialized: false
 })); 
 
-// Serve static files from the 'public' folder
+// Static assets such as index.html, CSS, and client-side scripts are served here.
 server.use(express.static(publicPath));
 
-// Use route files
+// Register feature routes after shared middleware has been configured.
 server.use(playerRoutes);
 server.use(scoreRoutes);
 server.use(gameRoutes);
@@ -47,12 +48,12 @@ server.use(reviewRoutes);
 server.use(gameCommentRoutes);
 server.use(announcementRoutes);
 
-// Route for the home page (index.html)
+// Keep the landing page available at the coursework-friendly /index.html path.
 server.get('/index.html', (req, res) => {
     res.sendFile(path.join(publicPath, 'index.html'));
 });
 
-// async function to connect to DB
+// The server only starts listening after MongoDB is reachable.
 async function connectDB() {
     try {
         await connectToDatabase();
@@ -64,14 +65,13 @@ async function connectDB() {
 }
 
 function startServer() {
-    const hostname = "localhost"; // Define server hostname
-    const port = 8000; // Define port number
+    const hostname = "localhost";
+    const port = 8000;
 
-    // Start the server and listen on the specified hostname and port
     server.listen(port, hostname, () => {
         console.log(`Server running at http://${hostname}:${port}/`);
     });
 }
 
-// call connectDB first and when connection is ready, we start the web server
+// Connecting first prevents the app from accepting requests before its data layer is ready.
 connectDB().then(startServer);
