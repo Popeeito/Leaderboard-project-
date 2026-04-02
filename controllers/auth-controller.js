@@ -197,10 +197,11 @@ async function updateAccount(req, res) {
 // POST - Delete current account
 async function deleteAccount(req, res) {
     try {
-        await Player.deleteOne({ _id: req.session.user.id });
+        const currentPlayer = await Player.findOne({ _id: req.session.user.id });
         req.session.destroy(() => {
             res.redirect('/login')
         });
+        await currentPlayer.deleteOne();
     } catch (error) {
         res.redirect('/account');
     }
@@ -211,7 +212,7 @@ async function viewPlayerAccount(req, res) {
     console.log("viewing " + playerName);
     const currentUsername = req.session.user.username;
     const currentUser = req.session.user;
-    
+
     if (playerName === currentUsername) return res.redirect('/account');
 
     try {
