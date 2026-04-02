@@ -11,63 +11,69 @@ A web application for tracking game scores and displaying a top 10 leaderboard. 
 - Simple HTML front-end using EJS template engine
 
 ## Project Structure
-```
-game-scoreboard/
-├── controllers/
+.
+├── README.md
+├── config.env
+├── controllers
 │   ├── announcement-controller.js
 │   ├── auth-controller.js
+│   ├── game-comment-controller.js
 │   ├── game-controller.js
 │   ├── leaderboard-controller.js
 │   ├── player-controller.js
-│   ├── review-controller.js      
+│   ├── review-controller.js
 │   └── score-controller.js
-├── data/
+├── data
 │   └── seed.js
-├── models/
+├── models
 │   ├── announcement-model.js
+│   ├── game-comment-model.js
 │   ├── game-model.js
+│   ├── leaderboard-entry-model.js
 │   ├── player-model.js
+│   ├── player-review-model.js
 │   └── score-model.js
-├── public/
+├── package-lock.json
+├── package.json
+├── public
 │   └── index.html
-├── routes/
+├── routes
 │   ├── announcement-routes.js
 │   ├── auth-routes.js
+│   ├── game-comment-routes.js
 │   ├── game-routes.js
 │   ├── leaderboard-routes.js
 │   ├── player-routes.js
-│   ├── review-routes.js 
+│   ├── review-routes.js
 │   └── score-routes.js
-├── views/
-│   ├── account.ejs                 
-│   ├── add-announcement.ejs 
-│   ├── add-game.ejs
-│   ├── add-leaderboard.ejs
-│   ├── add-player.ejs
-│   ├── add-score.ejs
-│   ├── announcements.ejs 
-│   ├── edit-account.ejs 
-│   ├── edit-announcement.ejs 
-│   ├── edit-game.ejs
-│   ├── edit-leaderboard.ejs
-│   ├── edit-player.ejs
-│   ├── edit-review.ejs
-│   ├── edit-score.ejs
-│   ├── games.ejs
-│   ├── leaderboard.ejs
-│   ├── leaderboard-manage.ejs 
-│   ├── login.ejs
-│   ├── players.ejs
-│   ├── public-account.ejs
-│   ├── register.ejs
-│   ├── scores.ejs
-|   └── view-account.ejs 
-
-├── config.env
-├── package.json
-├── README.md
-└── server.js
-```
+├── server.js
+├── utils
+│   └── database.js
+└── views
+    ├── account.ejs
+    ├── add-announcement.ejs
+    ├── add-game.ejs
+    ├── add-leaderboard.ejs
+    ├── add-player.ejs
+    ├── add-score.ejs
+    ├── announcements.ejs
+    ├── edit-account.ejs
+    ├── edit-announcement.ejs
+    ├── edit-game-comment.ejs
+    ├── edit-game.ejs
+    ├── edit-leaderboard.ejs
+    ├── edit-player.ejs
+    ├── edit-review.ejs
+    ├── edit-score.ejs
+    ├── game-comments.ejs
+    ├── games.ejs
+    ├── leaderboard-manage.ejs
+    ├── leaderboard.ejs
+    ├── login.ejs
+    ├── players.ejs
+    ├── register.ejs
+    ├── scores.ejs
+    └── view-account.ejs
 
 ## How to Set Up
 
@@ -165,3 +171,12 @@ http://localhost:8000/index.html
 - MongoDB with Mongoose
 - EJS (Embedded JavaScript) template engine
 - dotenv for environment variables
+- bcrypt for password hashing
+
+## Work Distribution
+- Game CRUD = Wei Yuheng
+- Score CRUD = How Wah Jun Brendan
+- Player CRUD = Muhammad Aasim
+- Announcements CRUD = Wong Kang Wei Jasper
+- Player Review CRUD = Matthew Lum Yung Liang
+- Game Comments CRUD = Tan Guan Wei
