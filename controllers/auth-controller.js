@@ -209,9 +209,10 @@ async function deleteAccount(req, res) {
 async function viewPlayerAccount(req, res) {
     const playerName = req.params.username;
     console.log("viewing " + playerName);
-    const currentUser = req.session.user.username;
-
-    if (playerName === currentUser) return res.redirect('/account');
+    const currentUsername = req.session.user.username;
+    const currentUser = req.session.user;
+    
+    if (playerName === currentUsername) return res.redirect('/account');
 
     try {
         const player = await Player.findOne({ username: playerName });
