@@ -100,6 +100,7 @@ async function register(req, res) {
 
         res.redirect('/login');
     } catch (error) {
+        //error code 11000 means duplicate key in mongoDB
         if (error.code === 11000) {
             return res.render('register', { error: 'Username or email already exists.' });
         }
