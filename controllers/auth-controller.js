@@ -209,10 +209,11 @@ async function deleteAccount(req, res) {
 // GET - View Other Player Account
 async function viewPlayerAccount(req, res) {
     const playerName = req.params.username;
-    console.log("viewing " + playerName)
+    console.log("viewing " + playerName);
+    const currentUsername = req.session.user.username;
     const currentUser = req.session.user;
-
-    if (playerName === currentUser) return res.redirect('/account');
+    
+    if (playerName === currentUsername) return res.redirect('/account');
 
     try {
         const player = await Player.findOne({ username: playerName });

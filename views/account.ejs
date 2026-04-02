@@ -80,7 +80,11 @@
             </tr>
             <% reviews.forEach(review => {%>
                 <tr>
+                    <% if (review.reviewer === "Deleted Player") {%>
+                    <td>Deleted Player</td>
+                    <%} else {%>
                     <td><a href="/view-account/<%= review.reviewer %>"><%=review.reviewer%></a></td>
+                    <% } %>
                     <td><%=review.comments%></td>
                     <td><%= review.rating ? review.rating + '/5' : 'N/A' %></td>
                     <td><%=review.updatedAt.toLocaleDateString()%></td>
