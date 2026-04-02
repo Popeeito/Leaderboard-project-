@@ -82,6 +82,18 @@ async function showEditReviewForm(req, res) {
     const reviewId = req.params.id
     try {
         const review = await PlayerReview.findOne({_id: reviewId})
+
+        if (!review) {
+            return res.redirect('/account')
+        }
+
+        const isReviewer = review.reviewer === req.session.user.username;
+        const isAdmin = req.session.user.role === 'admin';
+
+        if (!isReviewer && !isAdmin) {
+            return res.redirect(`/view-account/${review.reviewee}`);
+        }
+
         res.render('edit-review', {review, error:null})
     } catch (error) {
         console.error("Unable to retrieve review: "+ error)

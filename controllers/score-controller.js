@@ -27,9 +27,12 @@ async function showAddScoreForm(req, res) {
 async function createScore(req, res) {
     try {
         const { playerName, gameName, score, difficulty, playedAt } = req.body;
+        const effectivePlayerName = req.session.user.role === 'admin'
+            ? playerName
+            : req.session.user.username;
 
         // Validation: check all required fields
-        if (!playerName || !gameName || score === undefined || score === '' || !playedAt) {
+        if (!effectivePlayerName || !gameName || score === undefined || score === '' || !playedAt) {
             const players = await Player.find();
             const games = await Game.find();
             return res.render('add-score', { players: players, games: games, user: req.session.user, error: 'Player name, game name, score, and played date are required.' });
@@ -53,7 +56,7 @@ async function createScore(req, res) {
 
         // Create the score in the database
         await Score.create({
-            playerName: playerName,
+            playerName: effectivePlayerName,
             gameName: gameName,
             score: scoreNum,
             difficulty: difficulty || 'medium',
@@ -92,14 +95,23 @@ async function updateScore(req, res) {
     try {
         // find the score first
         const scoreEntry = await Score.findOne({ _id: req.params.id });
+
+        if (!scoreEntry) {
+            return res.redirect('/scores');
+        }
+
         // then check ownership
         if (scoreEntry.playerName !== req.session.user.username && req.session.user.role !== 'admin') {
             return res.redirect('/scores');
         }
+
         const { playerName, gameName, score, difficulty, playedAt } = req.body;
+        const effectivePlayerName = req.session.user.role === 'admin'
+            ? playerName
+            : scoreEntry.playerName;
 
         // Validation
-        if (!playerName || !gameName || score === undefined || score === '' || !playedAt) {
+        if (!effectivePlayerName || !gameName || score === undefined || score === '' || !playedAt) {
         
             const players = await Player.find();
             const games = await Game.find();
@@ -116,7 +128,7 @@ async function updateScore(req, res) {
 
         await Score.updateOne(
             { _id: req.params.id },
-            { playerName: playerName, gameName: gameName, score: scoreNum, difficulty: difficulty, playedAt: playedAt }
+            { playerName: effectivePlayerName, gameName: gameName, score: scoreNum, difficulty: difficulty, playedAt: playedAt }
         );
 
         res.redirect('/scores');
