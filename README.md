@@ -180,3 +180,9 @@ http://localhost:8000/index.html
 - Announcements CRUD = Wong Kang Wei Jasper
 - Player Review CRUD = Matthew Lum Yung Liang
 - Game Comments CRUD = Tan Guan Wei
+
+## AI/LLM Usage
+Only for lower order thinking tasks such as:
+- Explaining coding errors and debugging hints
+- Starter code and code snippets
+- Generating mock data
