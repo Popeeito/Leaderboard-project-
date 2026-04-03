@@ -57,6 +57,11 @@ scoreSchema.post('updateOne', async function() {
     const newScore = update?.$set?.score ?? update?.score;
     const newPlayerName = update?.$set?.playerName || update?.playerName;
     const newGameName = update?.$set?.gameName || update?.gameName;
+    const newDifficulty = update?.$set?.difficulty ?? update?.difficulty;
+    const newPlayedAtRaw = update?.$set?.playedAt ?? update?.playedAt;
+    const newPlayedAt = newPlayedAtRaw !== undefined ? new Date(newPlayedAtRaw) : undefined;
+    const playedAtChanged = newPlayedAt !== undefined && !Number.isNaN(newPlayedAt.getTime()) &&
+        newPlayedAt.getTime() !== oldDoc.playedAt.getTime();
 
     try {
         // Build the leaderboard update object only with changed fields
@@ -67,16 +72,22 @@ scoreSchema.post('updateOne', async function() {
             leaderboardUpdate.playerName = newPlayerName;
         if (newGameName && newGameName !== oldDoc.gameName) 
             leaderboardUpdate.gameName = newGameName;
+        if (newDifficulty && newDifficulty !== oldDoc.difficulty)
+            leaderboardUpdate.difficulty = newDifficulty;
+        if (playedAtChanged)
+            leaderboardUpdate.playedAt = newPlayedAt;
 
         if (Object.keys(leaderboardUpdate).length === 0) return;
 
-        // Match leaderboard entry by playerName + gameName + old score
-        // to avoid updating wrong entries
+        // Match leaderboard entries using the previous score values so
+        // date-based filters and difficulty remain consistent after edits.
         await LeaderboardEntry.updateMany(
             { 
                 playerName: oldDoc.playerName,
                 gameName: oldDoc.gameName,
-                score: oldDoc.score
+                score: oldDoc.score,
+                difficulty: oldDoc.difficulty,
+                playedAt: oldDoc.playedAt
             },
             { $set: leaderboardUpdate }
         );
