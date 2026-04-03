@@ -6,6 +6,8 @@
 <body>
     <h2>Edit Score</h2>
 
+    <% const currentUser = typeof user !== 'undefined' ? user : null; %>
+
     <% if (error) { %>
         <p style="color: red;"><%= error %></p>
     <% } %>
@@ -13,7 +15,7 @@
     <% if (scoreEntry) { %>
         <form action="/scores/edit/<%= scoreEntry._id %>" method="post">
             <label for="playerName">Player Name:</label><br>
-            <% if (user.role === 'admin') { %>
+            <% if (currentUser && currentUser.role === 'admin') { %>
                 <select id="playerName" name="playerName" required>
                     <option value="">--Select a Player--</option>
                     <% players.forEach(player => { %>
@@ -24,7 +26,6 @@
                 <input type="hidden" name="playerName" value="<%= scoreEntry.playerName %>">
                 <p><%= scoreEntry.playerName %></p>
             <% } %>
-            <br><br>
 
             <label for="gameName">Game Name:</label><br>
             <% if (games.length > 0) { %>

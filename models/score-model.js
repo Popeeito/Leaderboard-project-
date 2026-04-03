@@ -31,6 +31,7 @@ const scoreSchema = new mongoose.Schema({
 scoreSchema.post('save', async function() {
     try {
         await LeaderboardEntry.create({
+            scoreId: this._id,
             playerName: this.playerName,
             gameName: this.gameName,
             score: this.score,
@@ -79,18 +80,33 @@ scoreSchema.post('updateOne', async function() {
 
         if (Object.keys(leaderboardUpdate).length === 0) return;
 
-        // Match leaderboard entries using the previous score values so
-        // date-based filters and difficulty remain consistent after edits.
-        await LeaderboardEntry.updateMany(
-            { 
+        const linkedResult = await LeaderboardEntry.updateOne(
+            { scoreId: oldDoc._id },
+            { $set: leaderboardUpdate }
+        );
+
+        if (linkedResult.matchedCount === 0) {
+            const legacyMatches = await LeaderboardEntry.find({
                 playerName: oldDoc.playerName,
                 gameName: oldDoc.gameName,
                 score: oldDoc.score,
                 difficulty: oldDoc.difficulty,
-                playedAt: oldDoc.playedAt
-            },
-            { $set: leaderboardUpdate }
-        );
+                playedAt: oldDoc.playedAt,
+                $or: [
+                    { scoreId: { $exists: false } },
+                    { scoreId: null }
+                ]
+            }).select('_id');
+
+            if (legacyMatches.length === 1) {
+                await LeaderboardEntry.updateOne(
+                    { _id: legacyMatches[0]._id },
+                    { $set: { ...leaderboardUpdate, scoreId: oldDoc._id } }
+                );
+            } else if (legacyMatches.length > 1) {
+                console.warn(`Skipped ambiguous leaderboard update for score ${oldDoc._id}`);
+            }
+        }
 
         console.log(`Updated leaderboard for score change`);
     } catch (error) {
@@ -100,11 +116,28 @@ scoreSchema.post('updateOne', async function() {
 
 scoreSchema.post('deleteOne', { document: true, query: false }, async function() {
     try {
-        await LeaderboardEntry.deleteOne({
-            playerName: this.playerName,
-            gameName: this.gameName,
-            score: this.score
-        });
+        const linkedDelete = await LeaderboardEntry.deleteOne({ scoreId: this._id });
+
+        if (linkedDelete.deletedCount === 0) {
+            const legacyMatches = await LeaderboardEntry.find({
+                playerName: this.playerName,
+                gameName: this.gameName,
+                score: this.score,
+                difficulty: this.difficulty,
+                playedAt: this.playedAt,
+                $or: [
+                    { scoreId: { $exists: false } },
+                    { scoreId: null }
+                ]
+            }).select('_id');
+
+            if (legacyMatches.length === 1) {
+                await LeaderboardEntry.deleteOne({ _id: legacyMatches[0]._id });
+            } else if (legacyMatches.length > 1) {
+                console.warn(`Skipped ambiguous leaderboard delete for score ${this._id}`);
+            }
+        }
+
         console.log(`Leaderboard entry deleted for removed score: ${this.playerName} - ${this.gameName}`);
     } catch (error) {
         console.error("Error deleting leaderboard entry from score:", error);

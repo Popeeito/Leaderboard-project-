@@ -5,6 +5,8 @@
 </head>
 <body>
     <h2>Add New Score</h2>
+    <% const safeIsAdmin = typeof isAdmin !== 'undefined' ? isAdmin : (typeof user !== 'undefined' && user ? user.role === 'admin' : false); %>
+    <% const safeCurrentUsername = typeof currentUsername !== 'undefined' ? currentUsername : (typeof user !== 'undefined' && user ? user.username : ''); %>
 
     <% if (error) { %>
         <p style="color: red;"><%= error %></p>
@@ -12,7 +14,7 @@
 
     <form action="/scores/add" method="post">
         <label for="playerName">Player Name:</label><br>
-        <% if (user.role === 'admin') { %>
+        <% if (safeIsAdmin) { %>
             <select id="playerName" name="playerName" required>
                 <option value="">--Select a Player--</option>
                 <% players.forEach(player => { %>
@@ -20,10 +22,9 @@
                 <% }) %>
             </select>
         <% } else { %>
-            <input type="hidden" name="playerName" value="<%= user.username %>">
-            <p><%= user.username %></p>
+            <input type="hidden" name="playerName" value="<%= safeCurrentUsername %>">
+            <p><%= safeCurrentUsername %></p>
         <% } %>
-        <br><br>
 
         <label for="gameName">Game Name:</label><br>
         <% if (games.length > 0) { %>

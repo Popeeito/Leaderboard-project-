@@ -2,6 +2,39 @@ const Score = require('../models/score-model');
 const Player = require('../models/player-model');
 const Game = require('../models/game-model');
 
+function getAddScoreViewModel(user, players, games, error, currentUsername = null) {
+    const isAdmin = user?.role === 'admin';
+    const resolvedCurrentUsername = currentUsername !== null
+        ? currentUsername
+        : (isAdmin ? '' : (user?.username || ''));
+
+    return {
+        players,
+        games,
+        user,
+        isAdmin,
+        currentUsername: resolvedCurrentUsername,
+        error
+    };
+}
+
+async function getCurrentScoreUsername(user) {
+    if (!user || user.role === 'admin') {
+        return '';
+    }
+
+    if (user.username) {
+        return user.username;
+    }
+
+    if (!user.id) {
+        return '';
+    }
+
+    const player = await Player.findOne({ _id: user.id });
+    return player?.username || '';
+}
+
 // GET - Show all scores
 async function getAllScores(req, res) {
     try {
@@ -14,28 +47,43 @@ async function getAllScores(req, res) {
 
 // GET - Show add score form
 async function showAddScoreForm(req, res) {
+    const user = req.session?.user || null;
+
+    if (!user) {
+        return res.redirect('/login');
+    }
+
     try {
         const players = await Player.find();
         const games = await Game.find();
-        res.render('add-score', { players: players, games: games, user: req.session.user, error: null });
+        const currentUsername = await getCurrentScoreUsername(user);
+        res.render('add-score', getAddScoreViewModel(user, players, games, null, currentUsername));
     } catch (error) {
-        res.render('add-score', { players: [], games: [], user:req.session.user , error: 'Failed to load players and games: ' + error.message });
+        const currentUsername = await getCurrentScoreUsername(user);
+        res.render('add-score', getAddScoreViewModel(user, [], [], 'Failed to load players and games: ' + error.message, currentUsername));
     }
 }
 
 // POST - Create a new score
 async function createScore(req, res) {
+    const user = req.session?.user || null;
+
+    if (!user) {
+        return res.redirect('/login');
+    }
+
     try {
         const { playerName, gameName, score, difficulty, playedAt } = req.body;
-        const effectivePlayerName = req.session.user.role === 'admin'
+        const currentUsername = await getCurrentScoreUsername(user);
+        const effectivePlayerName = user.role === 'admin'
             ? playerName
-            : req.session.user.username;
+            : currentUsername;
 
         // Validation: check all required fields
         if (!effectivePlayerName || !gameName || score === undefined || score === '' || !playedAt) {
             const players = await Player.find();
             const games = await Game.find();
-            return res.render('add-score', { players: players, games: games, user: req.session.user, error: 'Player name, game name, score, and played date are required.' });
+            return res.render('add-score', getAddScoreViewModel(user, players, games, 'Player name, game name, score, and played date are required.', currentUsername));
         }
 
         // Validation: check score is a number and not negative
@@ -43,7 +91,7 @@ async function createScore(req, res) {
         if (isNaN(scoreNum) || scoreNum < 0) {
             const players = await Player.find();
             const games = await Game.find();
-            return res.render('add-score', { players: players, games: games, user: req.session.user, error: 'Score must be a non-negative number.' });
+            return res.render('add-score', getAddScoreViewModel(user, players, games, 'Score must be a non-negative number.', currentUsername));
         }
 
         // Validation: check difficulty is valid
@@ -51,7 +99,7 @@ async function createScore(req, res) {
         if (difficulty && !validDifficulties.includes(difficulty)) {
             const players = await Player.find();
             const games = await Game.find();
-            return res.render('add-score', { players: players, games: games, user: req.session.user, error: 'Difficulty must be easy, medium, or hard.' });
+            return res.render('add-score', getAddScoreViewModel(user, players, games, 'Difficulty must be easy, medium, or hard.', currentUsername));
         }
 
         // Create the score in the database
@@ -67,31 +115,44 @@ async function createScore(req, res) {
     } catch (error) {
         const players = await Player.find();
         const games = await Game.find();
-        res.render('add-score', { players: players, games: games, user: req.session.user, error: 'Failed to add score: ' + error.message });
+        const currentUsername = await getCurrentScoreUsername(user);
+        res.render('add-score', getAddScoreViewModel(user, players, games, 'Failed to add score: ' + error.message, currentUsername));
     }
 }
 
 // GET - Show edit score form
 async function showEditScoreForm(req, res) {
+    const user = req.session?.user || null;
+
+    if (!user) {
+        return res.redirect('/login');
+    }
+
     try {
         const scoreEntry = await Score.findOne({ _id: req.params.id });
         const players = await Player.find();
         const games = await Game.find();
         if (!scoreEntry) {
-            return res.render('edit-score', { scoreEntry: null, players: players, games: games,user: req.session.user, error: 'Score not found.' });
+            return res.render('edit-score', { scoreEntry: null, players: players, games: games, user, error: 'Score not found.' });
         }
         // check if player owns this score
-        if (scoreEntry.playerName !== req.session.user.username && req.session.user.role !== 'admin') {
+        if (scoreEntry.playerName !== user.username && user.role !== 'admin') {
             return res.redirect('/scores');
         }
-        res.render('edit-score', { scoreEntry: scoreEntry, players: players, games: games,user: req.session.user,  error: null });
+        res.render('edit-score', { scoreEntry: scoreEntry, players: players, games: games, user, error: null });
     } catch (error) {
-        res.render('edit-score', { scoreEntry: null, players: [], games: [],user: req.session.user,  error: 'Failed to load score: ' + error.message });
+        res.render('edit-score', { scoreEntry: null, players: [], games: [], user, error: 'Failed to load score: ' + error.message });
     }
 }
 
 // POST - Update a score
 async function updateScore(req, res) {
+    const user = req.session?.user || null;
+
+    if (!user) {
+        return res.redirect('/login');
+    }
+
     try {
         // find the score first
         const scoreEntry = await Score.findOne({ _id: req.params.id });
@@ -101,12 +162,12 @@ async function updateScore(req, res) {
         }
 
         // then check ownership
-        if (scoreEntry.playerName !== req.session.user.username && req.session.user.role !== 'admin') {
+        if (scoreEntry.playerName !== user.username && user.role !== 'admin') {
             return res.redirect('/scores');
         }
 
         const { playerName, gameName, score, difficulty, playedAt } = req.body;
-        const effectivePlayerName = req.session.user.role === 'admin'
+        const effectivePlayerName = user.role === 'admin'
             ? playerName
             : scoreEntry.playerName;
 
@@ -115,7 +176,7 @@ async function updateScore(req, res) {
         
             const players = await Player.find();
             const games = await Game.find();
-            return res.render('edit-score', { scoreEntry: scoreEntry, players: players, games: games,user: req.session.user,  error: 'All fields are required.' });
+            return res.render('edit-score', { scoreEntry: scoreEntry, players: players, games: games, user, error: 'All fields are required.' });
         }
 
         const scoreNum = Number(score);
@@ -123,7 +184,7 @@ async function updateScore(req, res) {
             
             const players = await Player.find();
             const games = await Game.find();
-            return res.render('edit-score', { scoreEntry: scoreEntry, players: players, games: games,user: req.session.user,  error: 'Score must be a non-negative number.' });
+            return res.render('edit-score', { scoreEntry: scoreEntry, players: players, games: games, user, error: 'Score must be a non-negative number.' });
         }
 
         await Score.updateOne(

@@ -1,6 +1,9 @@
 const mongoose = require('mongoose');
 
 const leaderboardEntrySchema = new mongoose.Schema({
+    scoreId: {
+        type: mongoose.Schema.Types.ObjectId
+    },
     playerName: {
         type: String,
         required: [true, 'A leaderboard entry must have a player name']
